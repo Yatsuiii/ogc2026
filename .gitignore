@@ -10,3 +10,9 @@ venv/
 solution.png
 *.png
 *.pdf
+
+# Instance JSON datasets (113M) — test data, not source/methods
+dev/instances/
+dev/instances2/
+dev/training_instances/
+dev/results/
