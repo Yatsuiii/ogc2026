@@ -1,0 +1,6 @@
+prob_14 A(pipeline 300s): obj=294992 Z1=9 tiebreak=134990 (floor 15834) feasible=True
+prob_14 B(floor-realized): off_target=8/250 obj=7489253 Z1=418
+prob_14 C(floor-settled): obj=669105 Z1=30 tiebreak=135765 (floor 15834) feasible=True
+prob_14 cand: sources=3 floor-diff=25/250 S=15 tardy=3 rich=204 A split Z1=9(w1=17778) Z2=1329(w2=5) Z3=965(w3=133) per-block min/avg/max = 1/28.6/42
+prob_14 solve mode: z1_zero=False
+prob_14 solve: build-timeout bound=None [600s]

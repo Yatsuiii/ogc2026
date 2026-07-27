@@ -1,0 +1,46 @@
+=== prob_14 11:26:50 ===
+prob_14 A(cached): obj=236186 Z1=5 tiebreak=147296 (floor 15834) feasible=True
+prob_14 B(floor-realized): off_target=8/250 obj=7119772 Z1=397
+prob_14 C(floor-settled): obj=500378 Z1=21 tiebreak=127040 (floor 15834) feasible=True
+prob_14 cand: sources=3 floor-diff=29/250 S=5 tardy=3 rich=124 A split Z1=5(w1=17778) Z2=944(w2=5) Z3=1072(w3=133) per-block min/avg/max = 1/5.4/23
+prob_14 solve mode: z1_zero=False
+prob_14 solve: OPTIMAL bound=151697.0 [47s]
+prob_14 RICH: obj=151697 Z1=1 tiebreak=133919 (floor 15834) feasible=True
+prob_14 verdict: -35.77% vs A; 11/250 blocks changed bay
+=== prob_9 11:27:50 ===
+prob_9 A(pipeline 300s): obj=81620 Z1=0 tiebreak=81620 (floor 16625) feasible=True
+prob_9 B(floor-realized): off_target=6/200 obj=2182257 Z1=159
+prob_9 C(floor-settled): obj=369789 Z1=18 tiebreak=129795 (floor 16625) feasible=True
+prob_9 cand: sources=3 floor-diff=12/200 S=1 tardy=0 rich=0 A split Z1=0(w1=13333) Z2=1204(w2=5) Z3=504(w3=150) per-block min/avg/max = 1/2.0/2
+prob_9 solve mode: z1_zero=True
+prob_9 solve: OPTIMAL bound=81620.0 [1s]
+prob_9 RICH: obj=81620 Z1=0 tiebreak=81620 (floor 16625) feasible=True
+prob_9 verdict: +0.00% vs A; 0/200 blocks changed bay
+=== prob_20 11:32:55 ===
+prob_20 A(pipeline 300s): obj=165527 Z1=0 tiebreak=165527 (floor 40644) feasible=True
+prob_20 B(floor-realized): off_target=7/300 obj=12242319 Z1=456
+prob_20 C(floor-settled): obj=2157292 Z1=72 tiebreak=237268 (floor 40644) feasible=True
+prob_20 cand: sources=3 floor-diff=39/300 S=1 tardy=0 rich=0 A split Z1=0(w1=26667) Z2=1942(w2=6) Z3=1231(w3=125) per-block min/avg/max = 2/2.0/2
+prob_20 solve mode: z1_zero=True
+prob_20 solve: OPTIMAL bound=160810.0 [2s]
+prob_20 RICH: obj=160810 Z1=0 tiebreak=160810 (floor 40644) feasible=True
+prob_20 verdict: -2.85% vs A; 1/300 blocks changed bay
+=== prob_22 11:37:37 ===
+prob_22 A(pipeline 300s): obj=1096284 Z1=11 tiebreak=949621 (floor 36937) feasible=True
+prob_22 B(floor-realized): off_target=7/100 obj=15505301 Z1=1140
+prob_22 C(floor-settled): obj=1993088 Z1=72 tiebreak=1033112 (floor 36937) feasible=True
+prob_22 cand: sources=3 floor-diff=31/100 S=11 tardy=6 rich=91 A split Z1=11(w1=13333) Z2=7(w2=3) Z3=2374(w3=400) per-block min/avg/max = 1/9.0/18
+prob_22 solve mode: z1_zero=False
+prob_22 solve: feasible bound=944692.0 [609s]
+prob_22 RICH: obj=1056285 Z1=8 tiebreak=949621 (floor 36937) feasible=True
+prob_22 verdict: -3.65% vs A; 0/100 blocks changed bay
+=== prob_29 11:52:46 ===
+prob_29 A(pipeline 300s): obj=718239 Z1=3 tiebreak=678240 (floor 34782) feasible=True
+prob_29 B(floor-realized): off_target=1/150 obj=14709910 Z1=1099
+prob_29 C(floor-settled): obj=1535162 Z1=68 tiebreak=628518 (floor 34782) feasible=True
+prob_29 cand: sources=3 floor-diff=35/150 S=3 tardy=1 rich=117 A split Z1=3(w1=13333) Z2=4480(w2=3) Z3=2216(w3=300) per-block min/avg/max = 1/8.1/26
+prob_29 solve mode: z1_zero=False
+prob_29 solve: OPTIMAL bound=678240.0 [35s]
+prob_29 RICH: obj=678240 Z1=0 tiebreak=678240 (floor 34782) feasible=True
+prob_29 verdict: -5.57% vs A; 0/150 blocks changed bay
+=== SUITE DONE 11:58:26 ===

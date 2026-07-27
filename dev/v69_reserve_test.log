@@ -1,0 +1,7 @@
+  reserve=90s pass1: obj=132591 z1=1 [64s elapsed]
+  reserve=90s pass2: obj=114813 z1=0 [89s elapsed]
+reserve=90s FINAL: obj=114813 (-51.39%) in 2 pass(es), 89s used
+  reserve=180s pass1: obj=132591 z1=1 [58s elapsed]
+  reserve=180s pass2: obj=114813 z1=0 [87s elapsed]
+reserve=180s FINAL: obj=114813 (-51.39%) in 2 pass(es), 87s used
+=== RESERVE TEST DONE ===

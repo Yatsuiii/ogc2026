@@ -1,0 +1,25 @@
+p14 pass0 (cached A): obj=236186 z1=5
+p14 pass1: obj=132591 z1=1 [68s]
+p14 pass2: obj=114813 z1=0 [31s]
+p14 pass3: no solve (z1 exhausted or timeout) [0s]
+=== dev/instances2/prob_21.json ===
+prob_21 A(pipeline 300s): obj=1631016 Z1=92 tiebreak=404380 (floor 80470) feasible=True
+prob_21 B(floor-realized): off_target=8/100 obj=20272394 Z1=1508
+prob_21 C(floor-settled): obj=5135099 Z1=353 tiebreak=428550 (floor 80470) feasible=True
+prob_21 cand: sources=3 floor-diff=34/100 S=92 tardy=18 rich=100 A split Z1=92(w1=13333) Z2=328(w2=10) Z3=2674(w3=150) per-block min/avg/max = 2/10.3/26
+prob_21 solve mode: z1_zero=False
+prob_21 solve: feasible bound=373362.0 [612s]
+prob_21 RICH: obj=1604350 Z1=90 tiebreak=404380 (floor 80470) feasible=True
+prob_21 verdict: -1.63% vs A; 0/100 blocks changed bay
+
+=== dev/instances2/prob_24.json ===
+prob_24 A(pipeline 300s): obj=998605 Z1=55 tiebreak=265290 (floor 24755) feasible=True
+prob_24 B(floor-realized): off_target=2/100 obj=9599788 Z1=716
+prob_24 C(floor-settled): obj=3210292 Z1=214 tiebreak=357030 (floor 24755) feasible=True
+prob_24 cand: sources=3 floor-diff=20/100 S=55 tardy=9 rich=100 A split Z1=55(w1=13333) Z2=2538(w2=5) Z3=842(w3=300) per-block min/avg/max = 2/11.1/26
+prob_24 solve mode: z1_zero=False
+prob_24 solve: feasible bound=236560.0 [616s]
+prob_24 RICH: obj=957392 Z1=54 tiebreak=237410 (floor 24755) feasible=True
+prob_24 verdict: -4.13% vs A; 1/100 blocks changed bay
+
+=== V69 PROBES DONE ===

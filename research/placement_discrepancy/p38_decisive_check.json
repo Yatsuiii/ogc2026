@@ -1,0 +1,43 @@
+{
+  "reference_v110": 55028617,
+  "results": [
+    {
+      "instance": "prob_38",
+      "label": "greedy_control",
+      "discrepancies": {},
+      "raw": 66239150.0,
+      "polished": 63867994.0,
+      "settled": 59632830.0,
+      "retimed": 58779518.0,
+      "final": 58779518.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 175.54774938799983,
+      "delta_vs_v110": 3750901.0
+    },
+    {
+      "instance": "prob_38",
+      "label": "elite_bestpair",
+      "discrepancies": {
+        "35": 2,
+        "146": 3
+      },
+      "raw": 64775273.0,
+      "polished": 62348293.0,
+      "settled": 56180827.0,
+      "retimed": 54687531.0,
+      "final": 54687531.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 174.7856089630004,
+      "delta_vs_v110": -341086.0
+    }
+  ],
+  "elite_beats_v110": true
+}

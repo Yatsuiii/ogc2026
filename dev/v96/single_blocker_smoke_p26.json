@@ -1,0 +1,19 @@
+{
+  "any_improving": false,
+  "rows": [
+    {
+      "attempts": [],
+      "base_objective": 15363672.0,
+      "base_z1": 1097.0,
+      "block_id": 119,
+      "blockers_attempted": 0,
+      "blockers_rehomed": 0,
+      "checker_feasible_pairs": 0,
+      "instance": "prob_26",
+      "search_seconds": 9.33,
+      "target_on_time_placements_unlocked": 0,
+      "target_placements_examined": 4826,
+      "unique_single_blockers": 0
+    }
+  ]
+}

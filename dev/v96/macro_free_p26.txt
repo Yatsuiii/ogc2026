@@ -1,0 +1,11 @@
+MACRO prob_26.json beam=8 alt=4 cand=32 force_keep=False attempts=37 accepts=0
+  obj 15,363,672 -> 15,363,672  delta=+0 (+0.00%)  Z1 1097 -> 1097  feasible=True
+  size=40   order=constrained tries=1   accepts=0   gain=          0  best=           -  median=           -  failed=1   2.0s/try
+  size=40   order=edd         tries=6   accepts=0   gain=          0  best=           -  median=           -  failed=6   1.2s/try
+  size=40   order=tardy       tries=2   accepts=0   gain=          0  best=  +4,611,589  median=  +4,611,589  failed=1   2.0s/try
+  size=60   order=constrained tries=2   accepts=0   gain=          0  best=           -  median=           -  failed=2   1.7s/try
+  size=60   order=edd         tries=4   accepts=0   gain=          0  best=           -  median=           -  failed=4   1.6s/try
+  size=60   order=tardy       tries=3   accepts=0   gain=          0  best=           -  median=           -  failed=3   1.6s/try
+  size=80   order=constrained tries=7   accepts=0   gain=          0  best=           -  median=           -  failed=7   1.4s/try
+  size=80   order=edd         tries=6   accepts=0   gain=          0  best=           -  median=           -  failed=6   2.1s/try
+  size=80   order=tardy       tries=6   accepts=0   gain=          0  best=           -  median=           -  failed=6   1.1s/try

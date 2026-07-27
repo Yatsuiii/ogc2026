@@ -1,0 +1,35 @@
+# instance=prob_32 blocks=200 bays=3 weights={'w1': 3333, 'w2': 5, 'w3': 600}
+# crit_weights={'slack': 3.0, 'geom': 1.0, 'crane': 1.0, 'work': 0.5, 'pref': 0.5} tie=latest pos_cap=12
+  [reserve done: 0/0 on-time]
+  [forward 0/200]
+  [forward 50/200]
+  [forward 100/200]
+  [forward 150/200]
+frac=0.00 tie=latest   obj=    23,971,949 Z1=   6843 Z2=   3646 Z3=   1910 | resv=  0 ontime=100.0% placed=200/200 49.27s
+  [reserve 0/40]
+  [reserve 20/40]
+  [reserve done: 40/40 on-time]
+  [forward 0/160]
+  [forward 50/160]
+  [forward 100/160]
+  [forward 150/160]
+frac=0.20 tie=latest   obj=    30,886,384 Z1=   8788 Z2=   3716 Z3=   2629 | resv= 40 ontime=100.0% placed=200/200 61.85s
+  [reserve 0/70]
+  [reserve 20/70]
+  [reserve 40/70]
+  [reserve 60/70]
+  [reserve done: 65/70 on-time]
+  [forward 0/130]
+  [forward 50/130]
+  [forward 100/130]
+frac=0.35 tie=latest   obj=    28,773,106 Z1=   8172 Z2=   5606 Z3=   2513 | resv= 70 ontime= 92.9% placed=200/200 57.8s
+  [reserve 0/100]
+  [reserve 20/100]
+  [reserve 40/100]
+  [reserve 60/100]
+  [reserve 80/100]
+  [reserve done: 82/100 on-time]
+  [forward 0/100]
+  [forward 50/100]
+frac=0.50 tie=latest   obj=    25,570,528 Z1=   7001 Z2=   5879 Z3=   3678 | resv=100 ontime= 82.0% placed=200/200 51.89s
+# wrote best (frac=0.00, obj=23,971,949) -> best_prob32_latest.json

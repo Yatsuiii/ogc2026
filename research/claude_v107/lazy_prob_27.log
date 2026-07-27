@@ -1,0 +1,3 @@
+prob_27: hint objective 33,955,259 horizon=148 n=150 bays=2
+round 1: OPTIMAL (0.0s) cands=2400 cuts=0 model_bound=12,610 rss=0.1GB
+  CHECKER INFEASIBLE stage=2 new_cuts=3164 singles=28 total_cuts=3164

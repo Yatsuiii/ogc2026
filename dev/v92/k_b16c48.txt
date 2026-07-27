@@ -1,0 +1,11 @@
+ALNS prob_26.json beam=16 alt=5 cand=48 attempts=55 accepts=2
+  obj 16,388,675 -> 16,287,760  delta=-100,915 (-0.62%)  Z1 1173 -> 1165  feasible=True
+  size=8   order=constrained tries=5   accepts=1   gain=     13,333  best=     -13,333  median=          +0  failed=0   1.2s/try
+  size=8   order=edd         tries=8   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   1.2s/try
+  size=8   order=tardy       tries=7   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   1.3s/try
+  size=12  order=constrained tries=7   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.1s/try
+  size=12  order=edd         tries=4   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.1s/try
+  size=12  order=tardy       tries=2   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.1s/try
+  size=18  order=constrained tries=4   accepts=1   gain=     87,582  best=     -87,582  median=          +0  failed=1   3.0s/try
+  size=18  order=edd         tries=7   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   3.0s/try
+  size=18  order=tardy       tries=11  accepts=0   gain=          0  best=          +0  median=          +0  failed=0   3.1s/try

@@ -1,0 +1,24 @@
+{
+ "T": 300.0,
+ "access_arm_total_s": 21.76,
+ "access_budget": 99.0,
+ "baseline_cost": 0.9,
+ "baseline_obj": 2011853.0,
+ "construct_budget": 58.0,
+ "core_budget_left": 278.24,
+ "n_bays": 3,
+ "n_blocks": 100,
+ "name": "prob_21",
+ "ratio": 1.264,
+ "rung0_construct_s": 19.37,
+ "rung0_obj": 2542963.0,
+ "rung0_polish_s": 1.45,
+ "rung0_raw_obj": 2906197.0,
+ "skip_settle": true,
+ "trivial_obj": 1393064887.0,
+ "weights": {
+  "w1": 13333,
+  "w2": 10,
+  "w3": 150
+ }
+}

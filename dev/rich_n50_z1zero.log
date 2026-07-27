@@ -1,0 +1,8 @@
+small_p26_n50 A(pipeline 120s): obj=100788 Z1=0 tiebreak=100788 (floor 32851) feasible=True
+small_p26_n50 B(floor-realized): off_target=4/50 obj=6370365 Z1=473
+small_p26_n50 C(floor-settled): obj=156353 Z1=0 tiebreak=156353 (floor 32851) feasible=True
+small_p26_n50 cand: sources=3 floor-diff=9/50 S=5 A split Z2=1734(w2=7) Z3=591(w3=150) per-block min/avg/max = 2/27.7/38
+small_p26_n50 solve mode: z1_zero=True
+small_p26_n50 solve: feasible bound=95471.0 [317s]
+small_p26_n50 RICH: obj=96809 Z1=0 tiebreak=96809 (floor 32851) feasible=True
+small_p26_n50 verdict: -3.95% vs A; 5/50 blocks changed bay

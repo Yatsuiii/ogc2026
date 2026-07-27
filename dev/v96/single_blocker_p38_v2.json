@@ -1,0 +1,25 @@
+{
+  "any_improving": false,
+  "rows": [
+    {
+      "attempts": [],
+      "base_objective": 54448929.0,
+      "base_z1": 3971.0,
+      "block_id": 83,
+      "blockers_attempted": 0,
+      "blockers_rehomed": 0,
+      "checker_feasible_improving_pairs": 0,
+      "instance": "prob_38",
+      "obstruction_histogram": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3+": 22100
+      },
+      "search_seconds": 35.86,
+      "target_on_time_placements_unlocked": 0,
+      "target_placements_examined": 22100,
+      "unique_single_blockers": 0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+prob_14 A(pipeline 300s): obj=193932 Z1=3 tiebreak=140598 (floor 15834) feasible=True
+prob_14 B(floor-realized): off_target=8/250 obj=7119772 Z1=397
+prob_14 C(floor-settled): obj=701033 Z1=32 tiebreak=132137 (floor 15834) feasible=True
+prob_14 cand: sources=3 floor-diff=28/250 S=9 tardy=1 rich=137 A split Z1=3(w1=17778) Z2=1094(w2=5) Z3=1016(w3=133) per-block min/avg/max = 1/5.7/12
+prob_14 solve mode: z1_zero=False
+prob_14 solve: OPTIMAL bound=154540.0 [80s]
+Traceback (most recent call last):
+  File "/home/Yatsuiii/ogc2026/dev/rich_probe.py", line 201, in <module>
+    report("RICH", rcR, floor)
+  File "/home/Yatsuiii/ogc2026/dev/rich_probe.py", line 94, in report
+    tie = w2 * rc["obj2"] + w3 * rc["obj3"]
+          ~~~^~~~~~~~~~~~
+TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'

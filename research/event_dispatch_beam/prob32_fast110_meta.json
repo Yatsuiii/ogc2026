@@ -1,0 +1,15 @@
+{
+  "rounds": 292,
+  "elapsed": 80.83938554199995,
+  "complete": true,
+  "objective": 11871084.0,
+  "rc": {
+    "feasible": true,
+    "stage": 5,
+    "violations": [],
+    "objective": 11871084.0,
+    "obj1": 3103.0,
+    "obj2": 2037,
+    "obj3": 2531.0
+  }
+}

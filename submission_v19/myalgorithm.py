@@ -1,0 +1,2597 @@
+"""
+OGC 2026 submission.
+
+Entry: algorithm(prob_info, timelimit) -> {"operations": [...]}.
+
+Pipeline:
+  1. Baseline EDD greedy -- a feasible solution as the floor.
+  2. Incremental-checked reinsertion engine (the improvement loop): tardiness-first
+     single-block reinsertion, 2-block make-room moves for crane-blocked tardy
+     blocks, and a Z2/Z3 bay-rebalance pass. Every move is gated by an incremental
+     feasibility check over only the temporally-overlapping same-bay blocks, so the
+     engine runs thousands of moves without a full re-validation. Regime is chosen
+     per-instance (see _reinsertion_engine). The best TRUE-objective state seen is
+     snapshotted (see _BestSeen) and returned, not the last mutated state.
+  3. Full-feasibility gate: adopt the engine result only if it is feasible and
+     strictly beats the baseline objective.
+
+A SIGALRM hard deadline plus a trivial feasible fallback guarantee we always return
+a feasible solution, never worse than the baseline. Behavior knobs are env-gated
+(OGC_SWEEP_BREAK / OGC_REBAL_INLOOP / OGC_BAY2_RULE / OGC_BEST_SEEN); the defaults
+are the shipped config.
+"""
+from __future__ import annotations
+
+import copy
+import math
+import os
+import random
+import re
+import signal
+import time
+from contextlib import redirect_stdout
+from io import StringIO
+
+import baseline_greedy as bg
+from utils import Bay, Block, check_entry, check_exit, check_collisions, check_feasibility
+
+try:
+    import numpy as np
+except ImportError:  # numpy is a transitive dep of the pinned scipy+shapely, so it is always
+    np = None         # present; the guard just makes the candidate-ranking fast path optional.
+
+
+# A Block's footprint bounding box is the engine's most-recomputed value: check_entry/check_exit/
+# check_collisions (in utils) each AABB-screen the new block against every present block, so the
+# SAME persistent placed-block instances have bounding_rect() recomputed millions of times across
+# candidate evaluations (4.8M calls / 45s in the prob_38 profile). A Block is immutable after
+# construction (x/y/orient are constructor args; removal creates a fresh instance), so the box is
+# fixed -> memoize it per instance. This reaches utils' internal callers too, since they call the
+# (now-cached) method. Identical results by construction; only the recompute is removed.
+_orig_bounding_rect = Block.bounding_rect
+
+
+def _memoized_bounding_rect(self):
+    box = self.__dict__.get("_br_cache")
+    if box is None:
+        box = _orig_bounding_rect(self)
+        self._br_cache = box
+    return box
+
+
+Block.bounding_rect = _memoized_bounding_rect
+
+# --- v19 custom-geometry feasibility fast path ----------------------------------------------------
+# After the bounding_rect cache, the engine's dominant cost is shapely polygon intersection inside
+# check_collisions/entry/exit (~22s of 40s in the prob_38 profile: intersection + per-call decorator
+# overhead + polygon construction + area/is_empty). But those checks only need a BOOLEAN -- "do these
+# two layer footprints overlap with positive area?" -- not the intersection geometry. A vertex-level
+# test (AABB reject -> proper edge crossing -> point-in-polygon) answers that ~1.6x faster (measured,
+# dev/overlap_check.py) and skips polygon construction entirely.
+#
+# Design: the custom test is a CONSERVATIVE FAST FILTER. "no overlap" -> skip shapely AND poly
+# construction (the common case for valid placements). "overlap" -> shapely CONFIRMS exactly, so every
+# record is shapely's verdict => byte-identical. Positive-area overlap of simple polygons implies a
+# crossing edge or a contained vertex, so the filter never UNDER-reports => "no overlap" is always safe
+# to skip (validated zero under-reports, dev/verify_geom19.py). Patched on the engine's hot paths only
+# (baseline_greedy + this module); utils.check_* stay original so the final check_feasibility gate is
+# pure shapely -- a filter bug could only cost a baseline fallback, never a -1.
+import utils as _g  # noqa: E402
+
+_pfv = _g._poly_from_verts
+_bb_ov = _g._bb_overlap
+_CR = _g.CollisionResult
+_EO = _g.EntryObstruction
+_g_orig_collisions = _g.check_collisions
+_g_orig_entry = _g.check_entry
+_g_orig_exit = _g.check_exit
+
+
+def _vbbox(v):
+    xs = [p[0] for p in v]
+    ys = [p[1] for p in v]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _ccw(ax, ay, bx, by, cx, cy):
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+
+
+def _seg_x(p1, p2, p3, p4):
+    """Do segments p1p2 and p3p4 PROPERLY cross? Collinear/endpoint touching -> False (zero area)."""
+    d1 = _ccw(p3[0], p3[1], p4[0], p4[1], p1[0], p1[1])
+    d2 = _ccw(p3[0], p3[1], p4[0], p4[1], p2[0], p2[1])
+    d3 = _ccw(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1])
+    d4 = _ccw(p1[0], p1[1], p2[0], p2[1], p4[0], p4[1])
+    return ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0))
+
+
+def _pt_in(px, py, poly):
+    """Strictly-inside ray cast (boundary points not counted)."""
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > py) != (y2 > py) and px < x1 + (py - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def _edges_cross(A, B):
+    nA, nB = len(A), len(B)
+    for i in range(nA):
+        a1, a2 = A[i], A[(i + 1) % nA]
+        for j in range(nB):
+            if _seg_x(a1, a2, B[j], B[(j + 1) % nB]):
+                return True
+    return False
+
+
+def _fast_overlap(A, B):
+    """Conservative positive-area overlap test on raw verts: True if maybe-overlapping, and never
+    misses a real positive-area overlap. bbox reject -> edge crossing -> containment of a vertex."""
+    ax0, ay0, ax1, ay1 = _vbbox(A)
+    bx0, by0, bx1, by1 = _vbbox(B)
+    if ax1 <= bx0 or bx1 <= ax0 or ay1 <= by0 or by1 <= ay0:
+        return False
+    if _edges_cross(A, B):
+        return True
+    if any(_pt_in(p[0], p[1], B) for p in A):
+        return True
+    return any(_pt_in(p[0], p[1], A) for p in B)
+
+
+def _xover(va, vb):
+    """Exact positive-area overlap geometry, or None. Custom filter first; shapely confirms positives.
+    Skips poly construction + shapely when the filter rules out overlap."""
+    if not _fast_overlap(va, vb):
+        return None
+    pa = _pfv(va)
+    pb = _pfv(vb)
+    if pa is None or pb is None:
+        return None
+    try:
+        inter = pa.intersection(pb)
+    except Exception:  # noqa: BLE001 -- match utils: a failed intersection is "no overlap"
+        return None
+    return inter if (not inter.is_empty and inter.area > 0) else None
+
+
+def _collide_layers(ba, bb, la, lb, layer_indices, out):
+    for k in range(min(len(la), len(lb))):
+        if layer_indices is not None and k not in layer_indices:
+            continue
+        inter = _xover(la[k], lb[k])
+        if inter is not None:
+            out.append(_CR(block_a=ba, block_b=bb, layer_index=k, intersection=inter))
+
+
+def _fast_collisions(bay, blocks, layer_indices=None):
+    out = []
+    bxs = [b.bounding_rect() for b in blocks]
+    lys = [b.layers_at_pos() for b in blocks]
+    n = len(blocks)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if _bb_ov(bxs[i], bxs[j]):
+                _collide_layers(blocks[i], blocks[j], lys[i], lys[j], layer_indices, out)
+    return out
+
+
+def _obstructions(subj_layers, exist, fast):
+    """Crane-path (j >= k) obstruction scan of one existing block, shared by check_entry/check_exit."""
+    out = []
+    el = exist.layers_at_pos()
+    ne = len(el)
+    for k, va in enumerate(subj_layers):
+        for j in range(k, ne):
+            inter = _xover(va, el[j])
+            if inter is not None:
+                out.append(_EO(existing_block=exist, new_layer=k, exist_layer=j, intersection=inter))
+                if fast:
+                    return out
+    return out
+
+
+def _fast_entry(bay, blocks, new_block, fast=False):
+    if not bay.contains_block(new_block):
+        return _g_orig_entry(bay, blocks, new_block, fast)  # boundary path: delegate unchanged
+    nl = new_block.layers_at_pos()
+    nbb = new_block.bounding_rect()
+    results = []
+    for exist in blocks:
+        if not _bb_ov(nbb, exist.bounding_rect()):
+            continue
+        obs = _obstructions(nl, exist, fast)
+        if obs and fast:
+            return obs
+        results.extend(obs)
+    return results
+
+
+def _fast_exit(bay, blocks, target_block, fast=False):
+    tl = target_block.layers_at_pos()
+    tbb = target_block.bounding_rect()
+    tid = target_block.block_id
+    results = []
+    for exist in blocks:
+        if exist.block_id == tid:  # self-exclusion: callers may include target in blocks
+            continue
+        if not _bb_ov(tbb, exist.bounding_rect()):
+            continue
+        obs = _obstructions(tl, exist, fast)
+        if obs and fast:
+            return obs
+        results.extend(obs)
+    return results
+
+
+for _nm, _fn in (("check_collisions", _fast_collisions),
+                 ("check_entry", _fast_entry),
+                 ("check_exit", _fast_exit)):
+    setattr(bg, _nm, _fn)
+    globals()[_nm] = _fn
+
+try:
+    import cpsat_repair
+except Exception:  # pragma: no cover - degrade to no-op if the module/ortools is absent
+    cpsat_repair = None
+
+# The pre-Jun-12 baseline, shipped alongside as _legacy_greedy.py. It reaches a
+# different Phase-1 basin than the current baseline (old slot semantics + old
+# placement) that is better on a handful of small instances (prob_5/6/12). Used
+# only as a full-check-gated Phase-4 restart candidate, never the primary path.
+# Optional: if the grader strips extra files, the import fails and Phase 4
+# simply skips this candidate -- v6 degrades to the conservative-start behavior
+# rather than crashing.
+try:
+    import _legacy_greedy as _legacy
+except Exception:   # noqa: BLE001 -- any import failure => skip the candidate
+    _legacy = None
+
+# --- experiment gates (default = shipped behavior; flipped only for A/B benches) ---
+# OGC_SWEEP_BREAK=1 (default): reinsertion sweep breaks at the first zero-contribution
+#   block (fast, tardy-focused). =0: full sweep over all blocks (relocates well-placed
+#   blocks too, helping Z2 on bay-imbalance-heavy instances).
+# OGC_REBAL_INLOOP=1: run the Z2/Z3 bay-rebalance pass every outer iteration instead
+#   of only once at the end.
+# OGC_TWO_PHASE=1 (default): run BOTH regimes in sequence (break=True to crush Z1,
+#   then break=False on leftover time to recover Z2). Resolves the break tradeoff.
+#   =0 collapses to a single regime governed by OGC_SWEEP_BREAK (for A/B isolation).
+# OGC_BAY2_RULE=1 (default): for n_bays<=2, force a single full sweep (break=False,
+#   no in-loop rebalance) -- rebalance is structurally weak with <=2 bays, and the
+#   full sweep's breadth is what cracks prob_1. =0 disables the special case.
+_SWEEP_BREAK   = os.environ.get("OGC_SWEEP_BREAK", "1") == "1"
+_REBAL_INLOOP  = os.environ.get("OGC_REBAL_INLOOP", "1") == "1"
+_TWO_PHASE     = os.environ.get("OGC_TWO_PHASE", "0") == "1"
+_BAY2_RULE     = os.environ.get("OGC_BAY2_RULE", "1") == "1"
+# OGC_BEST_SEEN=1 (default): return the best TRUE-obj state snapshotted across engine
+#   phase boundaries (immune to rebalance wandering the last state up). =0: return the
+#   last mutated state (old behavior, no snapshot overhead) -- for A/B isolation.
+_BEST_SEEN     = os.environ.get("OGC_BEST_SEEN", "1") == "1"
+# OGC_GUROBI=1 (default): run a conflict-minimizing bay-assignment MIP (Gurobi)
+#   between the baseline and the reinsertion engine. Gives the engine a structurally
+#   better starting point by spreading crane-contention across bays. =0: skip (fall
+#   back to pure reinsertion engine on the baseline assignment).
+# OGC_GUROBI_T=10: wall-clock seconds budgeted for the Gurobi MIP solve.
+# OGC_GUROBI_PAIRS=2000: max overlap pairs fed to the MIP. Only the top-K by
+#   severity are kept; low-severity pairs barely affect the objective and their
+#   linearization constraints (K * n_bays) dominate model-build time.
+_GUROBI        = os.environ.get("OGC_GUROBI", "1") == "1"
+_GUROBI_T      = float(os.environ.get("OGC_GUROBI_T", "10"))
+_GUROBI_PAIRS  = int(os.environ.get("OGC_GUROBI_PAIRS", "2000"))
+# OGC_RESTARTS=1 (default): after the engine converges with budget left, repeatedly
+#   shake the best solution (ruin-and-recreate a tardy-biased subset of blocks) and
+#   rerun the engine from the perturbed state, keeping the best full-check result.
+#   Escapes the Phase-1 starting basin on instances where the engine converges early
+#   (prob_2/3/8 idle 20-100s of a 180s budget). =0: return after the first engine run.
+_RESTARTS      = os.environ.get("OGC_RESTARTS", "1") == "1"
+# OGC_FAST_PLACE=1 (default): during Phase 1, cap the baseline's candidate-position
+#   generator to the _FAST_K bottom-left x/y values once a bay is crowded. The
+#   baseline evaluates the full O(P^2) cross-product of placed-block edges per new
+#   block, each with an O(P) slot search -- ~O(P^3), which on dense set-2 instances
+#   (150-250 blocks) runs 170s+ and blows the budget into the trivial fallback
+#   (obj ~1e9). The cap keeps the bottom-left region good placements live in, so
+#   quality barely moves while placement drops to seconds, leaving the engine real
+#   time. =0: use the baseline's full candidate set (original, slow on dense).
+_FAST_PLACE    = os.environ.get("OGC_FAST_PLACE", "1") == "1"
+_FAST_K        = int(os.environ.get("OGC_FAST_K", "12"))
+_FAST_MIN      = int(os.environ.get("OGC_FAST_MIN", "15"))
+# Active cap for the current Phase-1 build; set per-instance by _run_baseline
+# (scaled down by block count). Module-global so _fast_candidate_positions can
+# read it without threading it through bg's call signature.
+_FAST_K_ACTIVE = _FAST_K
+# OGC_ENTRY_CAP=1 (default): time-aware cap on the baseline slot search's candidate
+#   ENTRY times. Profiling a 250-block build showed check_entry (Shapely crane-path
+#   geometry) is 83% of construction -- it runs once per candidate entry time, ~28
+#   per search, and most are crane-blocked. Construction runs UNCAPPED (identical to
+#   the baseline, best placement) until _ENTRY_RESERVE seconds before the deadline,
+#   then tries only the _ENTRY_TIGHT earliest entries so a huge instance finishes
+#   placement in time instead of overrunning into the trivial fallback (obj ~1e9).
+#   Capping to early entries also lowers tardiness (earlier exit). When the budget is
+#   ample, construction finishes before the deadline and nothing is capped -> zero
+#   regression; only budgets too short for full construction ever cap. =0: off.
+_ENTRY_CAP_ON  = os.environ.get("OGC_ENTRY_CAP", "1") == "1"
+_ENTRY_RESERVE = float(os.environ.get("OGC_ENTRY_RESERVE", "50"))
+_ENTRY_TIGHT   = int(os.environ.get("OGC_ENTRY_TIGHT", "4"))
+# Monotonic time past which the tight entry cap applies; set per-build by
+# _run_baseline, read by _entry_capped_slot. None disables capping for this build.
+_CONSTRUCT_DEADLINE = None
+# OGC_BASELINE_CAP=1.0 (default OFF): hard fraction of the budget the Phase-1 baseline may
+#   use; on overrun the placement hooks abort and Phase 1 falls back to the trivial base so
+#   the engine gets the rest. VALIDATED 2026-06-20 and DEFAULTED OFF: it is a laptop
+#   artifact. Our laptop baseline is pathologically slow (prob_38 @180s: 154s of 180s), so
+#   capping it won big locally at 180s (Z1 25028->10692) -- BUT it REGRESSED at 90s (43230->
+#   46689: the engine can't recover from trivial in the short remaining time, and the
+#   baseline's greedy placement is genuinely good). A fractional cap can't separate those
+#   (baseline runtime scales with the budget too). On the fast server the baseline finishes
+#   in time (v8 P6 reached Z1~3996), so the cap would not trigger at ample budgets (no gain)
+#   and would only fire at short budgets where it regresses. Kept env-gated for the record;
+#   set <1.0 only with server evidence that the server baseline actually overruns. 1.0=off.
+_BASELINE_CAP  = float(os.environ.get("OGC_BASELINE_CAP", "1.0"))
+# Absolute monotonic deadline for the baseline build; set per-build by _run_baseline,
+# checked by the placement hooks. None disables the abort.
+_BASELINE_DEADLINE = None
+# OGC_PLATEAU=1 (default): stop an engine regime once its outer iterations stop
+#   producing meaningful gains (relative improvement < _PLATEAU_EPS for
+#   _PLATEAU_PATIENCE consecutive iterations), instead of grinding micro-moves to
+#   the deadline. Frees the wasted tail budget for Phase-4 diversification, which
+#   reaches a better basin on instances the relaxed engine plateaus in (prob_6
+#   sits at 138699 from <180s but spun to 357s; legacy start hits 122913). Large
+#   per-iteration jumps (prob_1: 267k->39k) never trip it, so full-budget grinders
+#   keep the whole budget. =0: grind every regime to the deadline (old behavior).
+_PLATEAU        = os.environ.get("OGC_PLATEAU", "1") == "1"
+_PLATEAU_EPS    = float(os.environ.get("OGC_PLATEAU_EPS", "1e-3"))
+_PLATEAU_PATIENCE = int(os.environ.get("OGC_PLATEAU_PATIENCE", "1"))
+# OGC_ITER_SLICE=0.3 (default): cap each engine outer iteration to this fraction of
+#   the regime's budget so a single iteration can't grind the whole deadline. This
+#   gives the plateau detector the granularity to fire EARLY on instances that hit
+#   their basin floor in the first slice (prob_6 reaches 138699 in ~90s then spins),
+#   freeing the tail for Phase 4 -- while instances that keep improving every slice
+#   (prob_1, the big wins) simply run every slice and keep the whole budget. Only
+#   active when _PLATEAU is on. =1.0 disables slicing (one iteration can use it all).
+_ITER_SLICE     = float(os.environ.get("OGC_ITER_SLICE", "0.3"))
+# OGC_RESEQ=0 (default off, experimental for v11): whole-bay EDD re-sequence pass.
+#   Per-block reinsertion and the make-room pass can relocate a tardy block but never
+#   change the ORDER in which a bay's blocks claim it -- yet all tardiness here is
+#   contention-driven (who occupies the bay first), so the entry sequence is the
+#   untouched lever. This pass rips every block out of a bay that holds a tardy block
+#   and reinserts them earliest-due-date first, so tight-due blocks claim early slots.
+#   Snapshot/restore + accept-only-if-strictly-better => cannot regress. Bays are
+#   independent (crane/collision is per-bay) so a per-bay rebuild stays globally
+#   feasible. Runs after the make-room pass each outer iteration when enabled.
+_RESEQ          = os.environ.get("OGC_RESEQ", "0") == "1"
+# OGC_EJECT=0 (default off, experimental for v11): bounded-depth ejection chain.
+#   The make-room pass evicts ONE blocker to free a tardy block, then re-homes it in
+#   a single shot; when re-homing that blocker itself needs room, the move dies. That
+#   depth-1 ceiling is why dense instances stick. This pass cascades: evict an
+#   obstructor, slot the tardy block into the freed room, then re-home the obstructor
+#   -- and if THAT needs room, recurse (up to OGC_EJECT_DEPTH). Each branch is wrapped
+#   in snapshot/restore so the recursion's contract is exact: it returns having either
+#   strictly lowered the objective or left state untouched. OGC_EJECT_K bounds the
+#   obstructors tried per level (branching), keeping the chain linear-ish and bounded.
+_EJECT          = os.environ.get("OGC_EJECT", "0") == "1"
+_EJECT_DEPTH    = int(os.environ.get("OGC_EJECT_DEPTH", "3"))
+_EJECT_K        = int(os.environ.get("OGC_EJECT_K", "4"))
+# OGC_PREF_RELOC=0 (default OFF -- confirmed noop): preference-relocation pass. Proposes
+#   the Z3 moves the Z2/Z3 rebalance never does (it only generates heavy-bay -> light-bay
+#   moves): each misplaced block toward its more-preferred bays, gated by
+#   _incr_feasible_insert AND the global approx objective. Pure improvement-or-noop.
+#   VALIDATED 2026-06-19 A/B (prob_2/4/11/18/13/20): made ZERO accepted moves on every
+#   instance -- the measured Z3 "headroom" (9-10% blocks misplaced) is NOT realizable,
+#   because the preferred bays are geometrically packed (block cannot fit feasibly).
+#   Same geometry that bounds Z1 bounds Z3. Kept env-gated for the record; default off so
+#   the engine stays behavior-identical to the v8 champion. =1: enable (noop on training).
+_PREF_RELOC     = os.environ.get("OGC_PREF_RELOC", "0") == "1"
+# OGC_CPSAT=1 (default on): CP-SAT window-repair phase (Phase 5, see _tail_phases and
+#   cpsat_repair.py). After the engine AND Phase 4 have run at their FULL v8 budget, re-
+#   optimize contended windows of the tardiest bays with an exact CP-SAT model (crane/
+#   collision/stage-5 encoded) that searches each window GLOBALLY -- escaping the greedy
+#   _try_place_block basin every local-search move reconverges to. Pure within-bay Z1
+#   reducer (blocks stay in their bay -> Z2/Z3 fixed), gated by a per-bay feasibility+
+#   tardiness check AND the final full check, and run only on the tardiness-dominated
+#   instances on whatever budget Phase 4 leaves -- so it is strictly v8-or-better (no
+#   reservation is taken from the engine or Phase 4). ortools is in the grading env
+#   (ogc2026_env.yml: ortools==9.15.6755). Set OGC_CPSAT=0 to recover the v8 path exactly.
+_CPSAT       = os.environ.get("OGC_CPSAT", "1") == "1"
+# OGC_CPSAT_FRAC=0.0: fraction of the budget reserved (from PHASE 4) for CP-SAT on
+#   tardiness-dominated instances. Default 0 (strictly-leftover, v12-safe): the v13 board
+#   (2026-06-19) showed a 0.25 Phase-4 reserve REGRESSED P6 +4.86% -- on dense instances
+#   Phase 4's cross-bay rebalance is worth more than CP-SAT's within-bay repair, so stealing
+#   from it loses more than CP-SAT gains. Set >0 only with server evidence that the tail is idle.
+_CPSAT_FRAC  = float(os.environ.get("OGC_CPSAT_FRAC", "0.0"))
+_CPSAT_WIN   = int(os.environ.get("OGC_CPSAT_WIN", "15"))
+_CPSAT_CANDS = int(os.environ.get("OGC_CPSAT_CANDS", "6"))
+_CPSAT_T     = float(os.environ.get("OGC_CPSAT_T", "20"))
+# OGC_ASSIGN_RESTART=1 (default on): add a load-balanced bay-assignment seed as one Phase-4
+#   keep-best restart variant. The reinsertion engine cannot fully re-derive a different bay
+#   assignment within budget -- assignment alone moves final Z1 by 14-69% (dev/ab_assign.py) --
+#   so a balanced assignment is a basin the baseline's tardiness-greedy assignment never reaches.
+#   Adopted only if feasible AND strictly better (keep-best), so it cannot regress; targets the
+#   tardiness-dominated instances (on P1/P2 the balanced seed's worse Z2/Z3 keeps it unadopted).
+_ASSIGN_RESTART = os.environ.get("OGC_ASSIGN_RESTART", "1") == "1"
+
+
+class _Timeout(BaseException):
+    """Raised by the SIGALRM handler when the hard wall-clock deadline is hit.
+
+    Inherits from BaseException (not Exception) so that broad `except Exception`
+    clauses in library code -- notably the `except Exception: continue` around
+    shapely intersections inside utils.check_entry/check_exit, which baseline's
+    Phase-1 placement calls constantly -- cannot swallow it. This lets the alarm
+    actually interrupt baseline's un-guarded placement loop.
+    """
+    pass
+
+
+class _BaselineAbort(BaseException):
+    """Raised by the placement hooks when the baseline exceeds its time cap
+    (_BASELINE_DEADLINE), so _run_baseline can abandon a non-converging build and let
+    Phase 1 fall back to the trivial-feasible base. Inherits BaseException for the same
+    reason as _Timeout: utils' `except Exception` around shapely must not swallow it."""
+    pass
+
+
+def _baseline_tick() -> None:
+    """Abort the baseline build if it has blown its time cap. Called by the placement
+    hooks, which the baseline invokes once per block -- so the cap is enforced promptly."""
+    if _BASELINE_DEADLINE is not None and time.monotonic() > _BASELINE_DEADLINE:
+        raise _BaselineAbort()
+
+
+def _alarm_handler(signum, frame):
+    raise _Timeout()
+
+
+# Bay-weight factor: heavier (smaller) bays count workload more in the Z2 imbalance.
+def _bay_weights(bays_data: list[dict]) -> list[float]:
+    avg_area = sum(d["width"] * d["height"] for d in bays_data) / len(bays_data)
+    return [avg_area / (d["width"] * d["height"]) for d in bays_data]
+
+
+# ---------------------------------------------------------------------------
+# State parsing & construction
+# ---------------------------------------------------------------------------
+
+def _parse_solution(prob_info: dict, solution: dict):
+    """Reconstruct per-bay state from a solution dict."""
+    bays_data   = prob_info["bays"]
+    blocks_data = prob_info["blocks"]
+    n_bays      = len(bays_data)
+
+    assignments  = {}
+    bay_placed   = [[] for _ in range(n_bays)]
+    bay_schedule = [[] for _ in range(n_bays)]
+    bay_loads    = [0.0] * n_bays
+
+    block_info = {}
+    for date_str, ops in solution["operations"].items():
+        for op in ops:
+            bid = op["block_id"]
+            if op["type"] == "ENTRY":
+                block_info.setdefault(bid, {}).update({
+                    "bay_id":     op["bay_id"],
+                    "x":          op["x"],
+                    "y":          op["y"],
+                    "orient_idx": op["orient_idx"],
+                    "entry":      int(date_str),
+                })
+            elif op["type"] == "EXIT":
+                block_info.setdefault(bid, {}).update({"exit": int(date_str)})
+
+    for bid, info in block_info.items():
+        j      = info["bay_id"]
+        blk    = Block(bid, blocks_data[bid], info["x"], info["y"], info["orient_idx"])
+        entry  = info["entry"]
+        exit_t = info["exit"]
+        bay_placed[j].append(blk)
+        bay_schedule[j].append((entry, exit_t))
+        bay_loads[j] += blocks_data[bid]["workload"]
+        assignments[bid] = {
+            "block_id":   bid,
+            "bay_id":     j,
+            "x":          info["x"],
+            "y":          info["y"],
+            "orient_idx": info["orient_idx"],
+            "entry":      entry,
+            "exit":       exit_t,
+        }
+
+    return assignments, bay_placed, bay_schedule, bay_loads
+
+
+def _build_operations(assignments: dict) -> dict:
+    """
+    Build the "operations" dict from assignments.
+
+    CRITICAL: at each time-point, EXIT operations must precede ENTRY operations
+    (check_feasibility Stage 5 rejects any EXIT listed after an ENTRY at the same
+    time). We sort each bucket by (0=EXIT/1=ENTRY, block_id) -- matching the
+    organizer baseline's encoding. Without this, a block exiting as another
+    enters at the same time-point produces a spurious Stage-5 infeasibility.
+    """
+    buckets: dict[int, list[tuple]] = {}
+    for a in assignments.values():
+        buckets.setdefault(int(a["exit"]), []).append(
+            (0, a["block_id"], "EXIT", a))
+        buckets.setdefault(int(a["entry"]), []).append(
+            (1, a["block_id"], "ENTRY", a))
+    operations: dict[str, list[dict]] = {}
+    for t in sorted(buckets):
+        result = []
+        for _, _, kind, a in sorted(buckets[t], key=lambda r: (r[0], r[1])):
+            if kind == "ENTRY":
+                result.append({
+                    "type": "ENTRY", "block_id": a["block_id"],
+                    "bay_id": a["bay_id"], "x": a["x"], "y": a["y"],
+                    "orient_idx": a["orient_idx"],
+                })
+            else:
+                result.append({
+                    "type": "EXIT", "block_id": a["block_id"],
+                    "bay_id": a["bay_id"],
+                })
+        operations[str(t)] = result
+    return operations
+
+
+# ---------------------------------------------------------------------------
+# Approximate objective (fast, matches check_feasibility within rounding)
+# ---------------------------------------------------------------------------
+
+def _compute_objective_approx(prob_info: dict, assignments: dict,
+                              bay_loads: list[float],
+                              bay_weights: list[float]) -> float:
+    blocks_data = prob_info["blocks"]
+    w1 = prob_info["weights"]["w1"]
+    w2 = prob_info["weights"]["w2"]
+    w3 = prob_info["weights"]["w3"]
+    n_bays = len(bay_loads)
+
+    z1 = 0.0
+    z3 = 0.0
+    for a in assignments.values():
+        bd = blocks_data[a["block_id"]]
+        z1 += max(0, a["exit"] - bd["due_date"])
+        z3 += max(bd["bay_preferences"]) - bd["bay_preferences"][a["bay_id"]]
+
+    z2 = 0.0
+    for j1 in range(n_bays):
+        for j2 in range(j1 + 1, n_bays):
+            diff = abs(bay_weights[j1] * bay_loads[j1] - bay_weights[j2] * bay_loads[j2])
+            if diff > z2:
+                z2 = diff
+    return w1 * z1 + w2 * math.floor(z2) + w3 * z3
+
+
+# ---------------------------------------------------------------------------
+# Placement search (delegates to baseline kernel)
+# ---------------------------------------------------------------------------
+
+# OGC_MAX_CAND=16 (default): per-orientation cap on candidate positions evaluated by
+#   _try_place_block. The baseline generates O(P^2) candidate (x,y) on a crowded bay;
+#   we keep only the top-K by (overlap-count, top-y, x). Each extra candidate costs a
+#   _find_earliest_slot call (Shapely crane geometry), so raising K trades fewer total
+#   engine moves for a deeper per-move pack search. Tested 2026-06-19 as the realizer
+#   lever on the geometry-bound hard instances. =16 is the construction-tuned default.
+_MAX_CANDIDATES_PER_ORIENT = int(os.environ.get("OGC_MAX_CAND", "16"))
+
+
+def _aabb_overlap(a: tuple, b: tuple) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _candidate_overlap_counts(cand_aabbs: list[tuple],
+                              placed_aabbs: list[tuple]) -> list[int]:
+    """For each candidate AABB, how many placed-block AABBs it overlaps.
+
+    This is the engine's hottest inner loop -- on a dense bay it is O(candidates * placed)
+    per placement and dominates _try_place_block (tens of millions of comparisons). numpy
+    broadcasts the whole comparison matrix at once; the pure-Python path is the identical
+    fallback for the (impossible-in-the-grading-env) case that numpy is unavailable.
+    """
+    if not placed_aabbs:
+        return [0] * len(cand_aabbs)
+    if np is not None:
+        c = np.asarray(cand_aabbs, dtype=float)    # (N, 4): x0, y0, x1, y1
+        p = np.asarray(placed_aabbs, dtype=float)  # (M, 4)
+        ov = ((c[:, 0, None] < p[None, :, 2]) & (p[None, :, 0] < c[:, 2, None])
+              & (c[:, 1, None] < p[None, :, 3]) & (p[None, :, 1] < c[:, 3, None]))
+        return ov.sum(axis=1).tolist()
+    return [sum(1 for ab in placed_aabbs if _aabb_overlap(c, ab)) for c in cand_aabbs]
+
+
+def _rank_and_cap_candidates(candidates: list[tuple[int, int]],
+                             bb: tuple, placed_aabbs: list[tuple],
+                             cap: int) -> list[tuple[int, int]]:
+    """
+    Cap candidate (x, y) list to top-`cap` ranked by:
+      1. AABB-overlap count with existing blocks (fewer = easier to fit in time)
+      2. top-y (lower = tighter packing)
+      3. x (leftmost first)
+    """
+    if len(candidates) <= cap:
+        return candidates
+    lx, ly, hx, hy = bb
+    cand_aabbs = [(px + lx, py + ly, px + hx, py + hy) for (px, py) in candidates]
+    counts = _candidate_overlap_counts(cand_aabbs, placed_aabbs)
+    ranked = [(counts[k], py + hy, px, px, py)
+              for k, (px, py) in enumerate(candidates)]
+    ranked.sort()
+    return [(r[3], r[4]) for r in ranked[:cap]]
+
+
+def _try_place_block(bid: int, prob_info: dict, bays: list[Bay],
+                     bay_placed: list[list[Block]],
+                     bay_schedule: list[list[tuple]],
+                     bay_loads: list[float],
+                     bay_weights: list[float],
+                     w1: float, w2: float, w3: float,
+                     restrict_bay: int | None = None,
+                     return_score: bool = False):
+    """Search (bay, orient, pos) for block bid -> best-scored assignment, or None.
+
+    restrict_bay: if set, only consider that bay (used by Gurobi soft-hint).
+    return_score: also return the placement score for the caller's comparisons.
+    """
+    blocks_data = prob_info["blocks"]
+    blk_data    = blocks_data[bid]
+    r_time      = blk_data["release_time"]
+    proc        = blk_data["processing_time"]
+    due         = blk_data["due_date"]
+    workload    = blk_data["workload"]
+    prefs       = blk_data["bay_preferences"]
+    s_max       = max(prefs)
+
+    bay_indices = [restrict_bay] if restrict_bay is not None else range(len(bays))
+    best_score  = float("inf")
+    best_assign = None
+
+    for j in bay_indices:
+        bay = bays[j]
+        pref_penalty   = s_max - prefs[j]
+        placed_aabbs_j = [b.bounding_rect() for b in bay_placed[j]]
+        for oi in range(len(blk_data["shape"])):
+            bb = bg._block_bbox(blk_data, oi)
+            bw, bh = bb[2] - bb[0], bb[3] - bb[1]
+            if bw > bay.width + 1e-6 or bh > bay.height + 1e-6:
+                continue
+
+            candidates = bg._candidate_positions(
+                bay.width, bay.height, bay_placed[j], bb)
+            candidates = _rank_and_cap_candidates(
+                candidates, bb, placed_aabbs_j, _MAX_CANDIDATES_PER_ORIENT)
+
+            for (px, py) in candidates:
+                new_blk = Block(bid, blk_data, px, py, oi)
+                if not bay.contains_block(new_blk):
+                    continue
+
+                entry, exit_t = bg._find_earliest_slot(
+                    new_blk, bay, bay_placed[j], bay_schedule[j], r_time, proc)
+                if entry is None:
+                    continue
+
+                tardiness = max(0, exit_t - due)
+                top_y     = new_blk.bounding_rect()[3]
+                score     = bg._placement_score(
+                    tardiness, workload, bay_loads, j,
+                    pref_penalty, bay_weights, w1, w2, w3, top_y)
+
+                if score < best_score:
+                    best_score = score
+                    best_assign = {
+                        "block_id":   bid,
+                        "bay_id":     j,
+                        "x":          px,
+                        "y":          py,
+                        "orient_idx": oi,
+                        "entry":      entry,
+                        "exit":       exit_t,
+                    }
+
+    if return_score:
+        return best_assign, best_score
+    return best_assign
+
+
+def _force_place_assign(bid: int, prob_info: dict, bays: list[Bay],
+                        bay_schedule: list[list[tuple]]) -> dict:
+    """Empty-bay fallback placement -- always returns an assignment."""
+    blocks_data = prob_info["blocks"]
+    blk_data    = blocks_data[bid]
+    prefs       = blk_data["bay_preferences"]
+    bay_id, px, py, oi, entry, exit_t = bg._force_place(
+        bid, blocks_data, bays, bay_schedule, prefs)
+    return {
+        "block_id":   bid,
+        "bay_id":     bay_id,
+        "x":          px,
+        "y":          py,
+        "orient_idx": oi,
+        "entry":      entry,
+        "exit":       exit_t,
+    }
+
+
+# ---------------------------------------------------------------------------
+# State mutation
+# ---------------------------------------------------------------------------
+
+def _remove_block(bid: int, assignments: dict,
+                  bay_placed: list[list[Block]],
+                  bay_schedule: list[list[tuple]],
+                  bay_loads: list[float],
+                  blocks_data: list[dict]) -> dict:
+    old = assignments.pop(bid)
+    j   = old["bay_id"]
+    idx = next(k for k, b in enumerate(bay_placed[j]) if b.block_id == bid)
+    bay_placed[j].pop(idx)
+    bay_schedule[j].pop(idx)
+    bay_loads[j] -= blocks_data[bid]["workload"]
+    return old
+
+
+def _insert_block(a: dict,
+                  bay_placed: list[list[Block]],
+                  bay_schedule: list[list[tuple]],
+                  bay_loads: list[float],
+                  blocks_data: list[dict],
+                  assignments: dict):
+    bid = a["block_id"]
+    j   = a["bay_id"]
+    blk = Block(bid, blocks_data[bid], a["x"], a["y"], a["orient_idx"])
+    bay_placed[j].append(blk)
+    bay_schedule[j].append((a["entry"], a["exit"]))
+    bay_loads[j] += blocks_data[bid]["workload"]
+    assignments[bid] = a
+
+
+# ---------------------------------------------------------------------------
+# Incremental single-block feasibility checker (validated in dev/incr_validate.py)
+# 39-68x faster than full check_feasibility; proven 0 false-feasibles across 880 moves.
+# ---------------------------------------------------------------------------
+
+def _blk(prob_info: dict, bid: int, a: dict) -> Block:
+    return Block(block_id=bid, block_data=prob_info["blocks"][bid],
+                 x=int(round(a["x"])), y=int(round(a["y"])),
+                 orient_idx=a["orient_idx"])
+
+
+def _incr_feasible_insert(prob_info: dict, bays: list[Bay],  # noqa: C901 - validated hot-path checker, branchy by nature
+                           assignments: dict, Xbid: int, Xa: dict) -> bool:
+    """
+    Check whether inserting block Xbid with assignment Xa into the current state
+    (assignments must NOT contain Xbid) keeps the full solution feasible.
+
+    Conservative superset of Stage-5 checks — never false-feasible.
+    Validated 0 false-feasibles / 0 false-infeasibles vs check_feasibility.
+    """
+    bd = prob_info["blocks"][Xbid]
+    eX, xX, jX = Xa["entry"], Xa["exit"], Xa["bay_id"]
+    # Stage 1 local checks
+    if eX < bd["release_time"] - 1e-6: return False
+    if xX - eX < bd["processing_time"] - 1e-6: return False
+    if not (0 <= jX < len(bays)): return False
+    if not (0 <= Xa["orient_idx"] < len(bd["shape"])): return False
+
+    bay = bays[jX]
+    X = _blk(prob_info, Xbid, Xa)
+    if not bay.contains_block(X):
+        return False
+
+    same_bay = [(bid, a) for bid, a in assignments.items() if a["bay_id"] == jX]
+
+    # X's own ENTRY: blocks present at eX
+    present_entry = [_blk(prob_info, bid, a) for bid, a in same_bay
+                     if a["entry"] <= eX and a["exit"] > eX]
+    if check_entry(bay, present_entry, X, fast=True):
+        return False
+
+    # X's own EXIT: blocks present at xX (conservative: inclusive of exit_Y == xX)
+    present_exit = [_blk(prob_info, bid, a) for bid, a in same_bay
+                    if a["entry"] < xX and a["exit"] >= xX]
+    if check_exit(bay, present_exit, X, fast=True):
+        return False
+
+    for bid, a in same_bay:
+        eY, xY = a["entry"], a["exit"]
+        Y = _blk(prob_info, bid, a)
+        # Spatial collision during overlap
+        if eY < xX and eX < xY:
+            if check_collisions(bay, [X, Y]):
+                return False
+        # X obstructs Y's entry
+        if eX <= eY < xX:
+            if check_entry(bay, [X], Y, fast=True):
+                return False
+        # Same-time entry: Y must not obstruct X either
+        if eY == eX:
+            if check_entry(bay, [Y], X, fast=True):
+                return False
+        # X obstructs Y's exit
+        if eX < xY <= xX:
+            if check_exit(bay, [X], Y, fast=True):
+                return False
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Feasibility repair (rescue an infeasible baseline)
+# ---------------------------------------------------------------------------
+
+def _repair_to_feasible(prob_info: dict, bays: list[Bay],
+                        blocks_data: list[dict], bay_weights: list[float],
+                        w1: float, w2: float, w3: float,
+                        assignments: dict, bay_placed: list, bay_schedule: list,
+                        bay_loads: list, deadline: float,
+                        max_iters: int = 60) -> bool:
+    """
+    Iteratively repair an infeasible solution to feasibility.
+
+    check_feasibility returns violations naming the offending block_ids. We
+    remove those blocks and re-place them with _try_place_block (which always
+    returns an in-bounds, crane-feasible-at-entry placement) or _force_place_assign
+    as a fallback. Re-checking each round advances through the stages until
+    feasible. Converges in a few iterations when only a handful of blocks are bad
+    (e.g. prob_20: baseline leaves 2 out-of-bounds blocks -> feasible in ~4 iters).
+
+    Returns True iff a feasible solution was reached (state mutated in place).
+    """
+    # A block that keeps re-appearing as a violator is in a crane-path cycle:
+    # _try_place_block keeps handing it the same locally-feasible slot, which a
+    # neighbour then invalidates, so the repair oscillates and never converges
+    # (dense set-2 instances at short budgets). Once a block has violated twice we
+    # park it in a guaranteed-feasible empty-bay window (_force_place_assign),
+    # which breaks the cycle: an empty-bay placement is crane-clear at its own
+    # entry/exit and, being scheduled when the bay is otherwise empty, blocks no
+    # one else -- so it never re-violates. The parked block's tardiness is then
+    # pulled back down by the engine. Mirrors the baseline's own forced_ids logic.
+    seen: dict[int, int] = {}
+    for _ in range(max_iters):
+        if time.monotonic() >= deadline:
+            return False
+        cand = {"operations": _build_operations(assignments)}
+        r = check_feasibility(prob_info, cand)
+        if r["feasible"]:
+            return True
+        bad = set()
+        for v in r["violations"]:
+            bad.update(int(m) for m in re.findall(r"block (\d+)", v))
+        if not bad:
+            return False  # violation we can't attribute to a block
+        for bid in bad:
+            if bid not in assignments or time.monotonic() >= deadline:
+                continue
+            seen[bid] = seen.get(bid, 0) + 1
+            _remove_block(bid, assignments, bay_placed, bay_schedule,
+                          bay_loads, blocks_data)
+            new = None
+            if seen[bid] < 2:
+                new = _try_place_block(bid, prob_info, bays, bay_placed,
+                                       bay_schedule, bay_loads, bay_weights,
+                                       w1, w2, w3)
+            if new is None:  # recurring violator, or no feasible slot -> park it
+                new = _force_place_assign(bid, prob_info, bays, bay_schedule)
+            _insert_block(new, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+    cand = {"operations": _build_operations(assignments)}
+    return check_feasibility(prob_info, cand)["feasible"]
+
+
+# ---------------------------------------------------------------------------
+# Reinsertion engine (the core improvement loop)
+# ---------------------------------------------------------------------------
+
+def _reinsertion_sweep(prob_info: dict, bays: list[Bay],
+                       blocks_data: list[dict], bay_weights: list[float],
+                       w1: float, w2: float, w3: float,
+                       assignments: dict,
+                       bay_placed: list, bay_schedule: list, bay_loads: list,
+                       best_obj: float, deadline: float,
+                       sweep_break: bool = True) -> tuple[float, int]:
+    """
+    Repeated tardiness-first single-block re-placement until no improvement or
+    deadline. Returns (best_obj, n_accepted).
+
+    Blocks are processed in descending order of their self-contribution to the
+    objective (w1*tardiness + w3*pref_penalty). With sweep_break=True, once that
+    contribution hits zero we BREAK -- the remaining blocks can only be improved
+    via Z2 (workload balance), so we skip wasting expensive _try_place_block calls
+    on ~80% of well-placed blocks, letting the engine do far more passes over the
+    tardy blocks. This is the right regime for big/tardy-dominated instances. With
+    sweep_break=False we keep going (full sweep) -- the broader move set relocates
+    well-placed blocks for Z2 and escapes local optima on smaller/Z2-sensitive
+    instances (see ogc2026-break-regime-tradeoff). The two-phase engine runs both.
+    """
+    total_acc = 0
+    for _pass in range(200):
+        if time.monotonic() >= deadline:
+            break
+        prio = sorted(
+            assignments.items(),
+            key=lambda kv: -(w1 * max(0, kv[1]["exit"] - blocks_data[kv[0]]["due_date"])
+                             + w3 * (max(blocks_data[kv[0]]["bay_preferences"])
+                                     - blocks_data[kv[0]]["bay_preferences"][kv[1]["bay_id"]])))
+        round_acc = 0
+        for bid, a in prio:
+            if time.monotonic() >= deadline:
+                break
+            contrib = (w1 * max(0, a["exit"] - blocks_data[bid]["due_date"])
+                       + w3 * (max(blocks_data[bid]["bay_preferences"])
+                               - blocks_data[bid]["bay_preferences"][a["bay_id"]]))
+            if contrib <= 1e-9 and sweep_break:
+                break  # rest are all zero-contribution; leave Z2 to rebalance
+            old = _remove_block(bid, assignments, bay_placed, bay_schedule,
+                                 bay_loads, blocks_data)
+            new = _try_place_block(bid, prob_info, bays, bay_placed,
+                                   bay_schedule, bay_loads, bay_weights,
+                                   w1, w2, w3)
+            if new is None or not _incr_feasible_insert(prob_info, bays,
+                                                         assignments, bid, new):
+                _insert_block(old, bay_placed, bay_schedule, bay_loads,
+                              blocks_data, assignments)
+                continue
+            _insert_block(new, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+            newobj = _compute_objective_approx(prob_info, assignments,
+                                               bay_loads, bay_weights)
+            if newobj < best_obj - 1e-6:
+                best_obj = newobj
+                round_acc += 1
+            else:
+                _remove_block(bid, assignments, bay_placed, bay_schedule,
+                               bay_loads, blocks_data)
+                _insert_block(old, bay_placed, bay_schedule, bay_loads,
+                               blocks_data, assignments)
+        total_acc += round_acc
+        if round_acc == 0:
+            break
+    return best_obj, total_acc
+
+
+class _BestSeen:
+    """Tracks the best TRUE-objective state seen across engine phase boundaries.
+
+    The engine mutates `assignments` in place and steers by an APPROX objective
+    (`_compute_objective_approx`, which floors Z2), so a bay-rebalance move can
+    lower the approx objective while raising the true `check_feasibility` score.
+    Returning the *last* mutated state therefore can be worse than an earlier one
+    (observed on prob_14/18/20). This snapshots `assignments` at the true minimum
+    and lets the engine return that snapshot instead of its final state. It can
+    never make any instance worse: it is seeded with the (feasible) baseline and
+    only ever replaces it on a strict true-objective improvement.
+
+    Cost: one `check_feasibility` per `offer` (~22ms on the 300-block instance),
+    called only at phase boundaries (tens of times, not per move).
+    """
+    __slots__ = ("prob", "assign", "true_obj")
+
+    def __init__(self, prob_info: dict, assignments: dict, true_obj: float):
+        self.prob = prob_info
+        self.assign = copy.deepcopy(assignments)
+        self.true_obj = true_obj
+
+    def offer(self, assignments: dict) -> None:
+        """Score the current state with the full checker; keep it if strictly better."""
+        sol = {"operations": _build_operations(assignments)}
+        try:
+            with redirect_stdout(StringIO()):
+                r = check_feasibility(self.prob, sol)
+        except Exception:
+            return
+        if r.get("feasible") and r["objective"] < self.true_obj - 1e-6:
+            self.true_obj = r["objective"]
+            self.assign = copy.deepcopy(assignments)
+
+
+def _post_sweep_passes(prob_info: dict, bays: list[Bay],
+                       blocks_data: list[dict], bay_weights: list[float],
+                       w1: float, w2: float, w3: float,
+                       assignments: dict, bay_placed: list, bay_schedule: list,
+                       bay_loads: list, best_obj: float, iter_deadline: float,
+                       rebal_inloop: bool) -> float:
+    """Run the improvement passes that follow one reinsertion sweep, in order: make-room
+    (always), the experimental EDD re-sequence and ejection chain (each gated by its env
+    flag), the Z2/Z3 rebalance (when rebal_inloop), and the preference-relocation pass.
+    Each pass accepts-or-reverts internally and is skipped once the iteration deadline
+    passes; the approx best_obj is recomputed after each. Returns the updated best_obj."""
+    passes = ((True, _make_room_pass),
+              (_RESEQ, _resequence_bay_pass),
+              (_EJECT, _ejection_chain_pass),
+              (rebal_inloop, _bay_rebalance_pass),
+              (_PREF_RELOC, _preference_relocate_pass))
+    for enabled, run_pass in passes:
+        if enabled and time.monotonic() < iter_deadline:
+            run_pass(prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                     assignments, bay_placed, bay_schedule, bay_loads,
+                     best_obj, iter_deadline)
+            best_obj = _compute_objective_approx(prob_info, assignments,
+                                                 bay_loads, bay_weights)
+    return best_obj
+
+
+def _engine_phase(prob_info: dict, bays: list[Bay],
+                  blocks_data: list[dict], bay_weights: list[float],
+                  w1: float, w2: float, w3: float,
+                  assignments: dict,
+                  bay_placed: list, bay_schedule: list, bay_loads: list,
+                  best_obj: float, deadline: float,
+                  sweep_break: bool, rebal_inloop: bool,
+                  tracker: _BestSeen) -> float:
+    """
+    One reinsertion regime: alternate tardiness-first reinsertion (with the given
+    sweep_break) and the make-room pass until neither improves or the deadline.
+    When rebal_inloop, also run a Z2/Z3 bay-rebalance pass every outer iteration.
+    Mutates state in-place; returns the new best_obj.
+
+    Offers the post-iteration state to `tracker` (best-seen true-obj snapshot) every
+    outer iteration, since the approx objective steered here can drift above the true
+    one when rebalance is active -- see _BestSeen.
+    """
+    stall = 0
+    # Per-iteration time slice: cap how long any single outer iteration's passes
+    # may grind, so a basin-floor-reached iteration can't burn the whole deadline
+    # (see _ITER_SLICE). Disabled (slice == full budget) when _PLATEAU is off.
+    phase_budget = max(deadline - time.monotonic(), 0.0)
+    slice_len = phase_budget * _ITER_SLICE if _PLATEAU else phase_budget
+    for _outer in range(50):
+        if time.monotonic() >= deadline:
+            break
+        before = best_obj
+        # Plateau is measured on the TRUE objective, not the approx best_obj:
+        # the in-loop rebalance keeps lowering the approx every iteration even
+        # when the kept (true) solution is stuck, so the approx never looks
+        # plateaued (see _BestSeen). When best-seen is off, approx is all we have.
+        true_before = tracker.true_obj if tracker is not None else best_obj
+        iter_deadline = min(deadline, time.monotonic() + slice_len)
+        # Tardiness/preference reinsertion to convergence
+        best_obj, _ = _reinsertion_sweep(
+            prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+            assignments, bay_placed, bay_schedule, bay_loads, best_obj, iter_deadline,
+            sweep_break=sweep_break)
+        # make-room + experimental passes (reseq, ejection chain) + optional
+        # rebalance -- all deadline-gated, each accept-or-revert internally.
+        best_obj = _post_sweep_passes(
+            prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+            assignments, bay_placed, bay_schedule, bay_loads,
+            best_obj, iter_deadline, rebal_inloop)
+        if tracker is not None:
+            tracker.offer(assignments)  # snapshot best true-obj state seen
+        if best_obj >= before - 1e-6:
+            break  # neither pass improved -> converged
+        # Plateau yield: true-obj gain too small for several iterations running ->
+        # this basin is exhausted; stop so Phase 4 can try a different start.
+        true_now = tracker.true_obj if tracker is not None else best_obj
+        if _PLATEAU and (true_before - true_now) < _PLATEAU_EPS * max(abs(true_before), 1.0):
+            stall += 1
+            if stall >= _PLATEAU_PATIENCE:
+                break
+        else:
+            stall = 0
+    return best_obj
+
+
+def _reinsertion_engine(prob_info: dict, bays: list[Bay],
+                         blocks_data: list[dict], bay_weights: list[float],
+                         w1: float, w2: float, w3: float,
+                         assignments: dict,
+                         bay_placed: list, bay_schedule: list, bay_loads: list,
+                         best_obj: float, deadline: float) -> tuple[dict, float]:
+    """
+    Core improvement engine. Runs the reinsertion regime(s), then a final Z2/Z3
+    bay-rebalance pass. All moves are gated by the incremental feasibility checker
+    and accepted only on strict objective improvement.
+
+    Regime is chosen per-instance (see ogc2026-break-regime-tradeoff):
+      * n_bays <= 2 (when _BAY2_RULE): the zero-contribution break + in-loop
+        rebalance are useless -- bay-rebalance has <=1 swap target -- so run a
+        single FULL sweep (sweep_break=False). This is what cracks prob_1
+        (156k vs 302k); other 2-bay reals (prob_4, prob_8) tie either way.
+      * otherwise: sweep_break=True (tardy-focused throughput) + rebalance every
+        outer iteration. Holds the big wins (prob_11/14/18/20) and fixes prob_13.
+    Env vars (_SWEEP_BREAK/_REBAL_INLOOP/_TWO_PHASE) override the >=3-bay config
+    for A/B isolation; set OGC_BAY2_RULE=0 to disable the 2-bay special case.
+    """
+    if _BAY2_RULE and len(bays) <= 2:
+        sweep_break, rebal_inloop, two_phase = False, False, False
+    else:
+        sweep_break, rebal_inloop, two_phase = _SWEEP_BREAK, _REBAL_INLOOP, _TWO_PHASE
+
+    # best-seen tracker, seeded with the (feasible) incoming baseline state so we can
+    # never return worse than baseline and never return a rebalance-wandered last state.
+    # None when disabled (OGC_BEST_SEEN=0) -> old last-state behavior, no snapshot cost.
+    tracker = _BestSeen(prob_info, assignments, best_obj) if _BEST_SEEN else None
+
+    if two_phase:
+        best_obj = _engine_phase(
+            prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+            assignments, bay_placed, bay_schedule, bay_loads, best_obj, deadline,
+            sweep_break=True, rebal_inloop=rebal_inloop, tracker=tracker)
+        if time.monotonic() < deadline:
+            best_obj = _engine_phase(
+                prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                assignments, bay_placed, bay_schedule, bay_loads, best_obj, deadline,
+                sweep_break=False, rebal_inloop=rebal_inloop, tracker=tracker)
+    else:
+        best_obj = _engine_phase(
+            prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+            assignments, bay_placed, bay_schedule, bay_loads, best_obj, deadline,
+            sweep_break=sweep_break, rebal_inloop=rebal_inloop, tracker=tracker)
+
+    # --- Bay-rebalance pass: relocate/swap blocks across bays to cut Z2/Z3 ---
+    # The reinsertion loop only proposes one (best-scored) bay per block, so it
+    # misses global workload-balance improvements. This pass explicitly tries
+    # relocating every block to each other bay.
+    # Skipped when plateau-yield already ran rebalance every outer iteration
+    # (rebal_inloop): the final pass would be redundant and grind the budget the
+    # yield just freed for Phase 4. Kept for regimes that never rebalanced in-loop.
+    if time.monotonic() < deadline and not (_PLATEAU and rebal_inloop):
+        best_obj = _bay_rebalance_pass(
+            prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+            assignments, bay_placed, bay_schedule, bay_loads, best_obj, deadline)
+        if tracker is not None:
+            tracker.offer(assignments)  # snapshot after the final rebalance too
+
+    # Return the best TRUE-objective state seen, not the last (possibly wandered) one.
+    if tracker is not None:
+        return {"operations": _build_operations(tracker.assign)}, tracker.true_obj
+    return {"operations": _build_operations(assignments)}, best_obj
+
+
+# ---------------------------------------------------------------------------
+# Gurobi bay-assignment pre-solver (Phase 1.5)
+# ---------------------------------------------------------------------------
+
+def _conflict_overlaps(blocks_data: list[dict]) -> list[tuple[int, int, float]]:
+    """Return top-_GUROBI_PAIRS (i, k, severity) pairs by crane-contention severity.
+
+    Busy window for block i: [release_i, release_i + proc_i].
+    Severity = min(proc_i, proc_k) * overlap / max_window -- expected extra wait days
+    if both blocks land in the same bay. Only the highest-severity pairs are kept:
+    low-severity pairs barely affect the MIP objective but each adds n_bays linearization
+    constraints, dominating model-build time on large instances.
+    """
+    overlaps = []
+    for i in range(len(blocks_data)):
+        ri, pi, di = (blocks_data[i]["release_time"],
+                      blocks_data[i]["processing_time"],
+                      blocks_data[i]["due_date"])
+        for k in range(i + 1, len(blocks_data)):
+            rk, pk, dk = (blocks_data[k]["release_time"],
+                          blocks_data[k]["processing_time"],
+                          blocks_data[k]["due_date"])
+            ov = max(0.0, min(ri + pi, rk + pk) - max(ri, rk))
+            if ov > 0.0:
+                sev = min(pi, pk) * ov / max(di - ri, dk - rk, 1)
+                overlaps.append((i, k, sev))
+    overlaps.sort(key=lambda t: -t[2])
+    return overlaps[:_GUROBI_PAIRS]
+
+
+def _gurobi_add_constraints(m, x, z, load, Z2hi, Z2lo,
+                            overlaps, blocks_data, bay_weights, n_bays, n_blk):
+    import gurobipy as gp
+    for i in range(n_blk):
+        m.addConstr(gp.quicksum(x[i, j] for j in range(n_bays)) == 1)
+    for j in range(n_bays):
+        m.addConstr(load[j] == gp.quicksum(
+            x[i, j] * blocks_data[i]["workload"] for i in range(n_blk)))
+        m.addConstr(Z2hi >= bay_weights[j] * load[j])
+        m.addConstr(Z2lo <= bay_weights[j] * load[j])
+    for p, (i, k, _) in enumerate(overlaps):
+        for j in range(n_bays):
+            m.addConstr(z[p] >= x[i, j] + x[k, j] - 1)
+
+
+def _gurobi_warmstart(x, warm_assign, n_bays):
+    for i, wj in warm_assign.items():
+        for j in range(n_bays):
+            x[i, j].Start = 1.0 if j == wj else 0.0
+
+
+def _gurobi_bay_assign(prob_info: dict, blocks_data: list[dict],
+                       bay_weights: list[float],
+                       w1: float, w2: float, w3: float,
+                       gurobi_deadline: float,
+                       warm_assign: dict | None = None) -> dict | None:
+    """
+    Conflict-minimizing bay-assignment MIP. Returns {block_id: bay_j} or None.
+
+    Objective: w1 * crane-contention proxy + w2 * workload-imbalance + w3 * preferences.
+    The Z1 proxy penalizes overlapping-window block pairs in the same bay (one will
+    wait for the other -> tardiness). z[pair] variables relaxed to [0,1].
+    """
+    try:
+        import gurobipy as gp
+        from gurobipy import GRB
+    except ImportError:
+        return None
+
+    n_bays   = len(prob_info["bays"])
+    n_blk    = len(blocks_data)
+    overlaps = _conflict_overlaps(blocks_data)
+    tl       = max(1.0, gurobi_deadline - time.monotonic())
+
+    env = gp.Env(empty=True)
+    env.setParam("OutputFlag", 0)
+    env.start()
+    m = gp.Model(env=env)
+    m.setParam("TimeLimit", tl)
+    m.setParam("MIPGap", 0.02)
+
+    x    = m.addVars(n_blk, n_bays, vtype=GRB.BINARY, name="x")
+    z    = m.addVars(len(overlaps), vtype=GRB.CONTINUOUS, lb=0.0, ub=1.0, name="z")
+    load = m.addVars(n_bays, lb=0.0, name="load")
+    Z2hi = m.addVar(lb=0.0, name="Z2hi")
+    Z2lo = m.addVar(lb=0.0, name="Z2lo")
+
+    _gurobi_add_constraints(m, x, z, load, Z2hi, Z2lo,
+                            overlaps, blocks_data, bay_weights, n_bays, n_blk)
+    if warm_assign:
+        _gurobi_warmstart(x, warm_assign, n_bays)
+
+    obj = (gp.quicksum(w1 * sev * z[p] for p, (i, k, sev) in enumerate(overlaps))
+           + w2 * (Z2hi - Z2lo)
+           + w3 * gp.quicksum(
+               x[i, j] * blocks_data[i]["bay_preferences"][j]
+               for i in range(n_blk) for j in range(n_bays)))
+    m.setObjective(obj, GRB.MINIMIZE)
+    m.optimize()
+
+    if m.SolCount == 0:
+        return None
+    return {i: max(range(n_bays), key=lambda j: x[i, j].X) for i in range(n_blk)}
+
+
+def _phase_gurobi(prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                  best_sol, best_obj, best_box, engine_deadline):
+    """Run Phase 1.5: Gurobi bay assignment + hint application. Returns (best_sol, best_obj).
+
+    Adopts the Gurobi-hinted state for the engine to start from ONLY if it is feasible
+    AND strictly better than the baseline. A worse-but-different start is rejected: we
+    cannot validate that gamble locally (the server's commercial license runs the MIP;
+    our size-limited one cannot), and feeding the engine a worse state risks returning
+    below baseline. So Phase 1.5 is a pure improvement-or-noop -- it can never regress.
+    """
+    if not _GUROBI or (engine_deadline - time.monotonic()) <= _GUROBI_T + 15.0:
+        return best_sol, best_obj
+    gurobi_deadline = time.monotonic() + _GUROBI_T
+    warm = {bid: a["bay_id"] for bid, a in _parse_solution(prob_info, best_sol)[0].items()}
+    print(f"[Alg] Phase 1.5: Gurobi bay assignment ({_GUROBI_T:.0f}s) ...")
+    try:
+        hint = _gurobi_bay_assign(prob_info, blocks_data, bay_weights,
+                                  w1, w2, w3, gurobi_deadline, warm_assign=warm)
+    except Exception as e:
+        print(f"[Alg] Gurobi failed ({e}) -- skipping.")
+        return best_sol, best_obj
+    if hint is None:
+        print("[Alg] Gurobi unavailable or no solution -- skipping.")
+        return best_sol, best_obj
+    apply_dl = min(time.monotonic() + 5.0, engine_deadline)
+    tmp_assign, tmp_placed, tmp_sched, tmp_loads = _parse_solution(prob_info, best_sol)
+    moved = _apply_bay_hints(hint, prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                             tmp_assign, tmp_placed, tmp_sched, tmp_loads, apply_dl)
+    hint_sol = {"operations": _build_operations(tmp_assign)}
+    rh = check_feasibility(prob_info, hint_sol)
+    if rh["feasible"] and rh["objective"] < best_obj - 1e-6:
+        best_sol = hint_sol
+        best_obj = rh["objective"]
+        best_box[0] = best_sol
+        print(f"[Alg] Gurobi hints adopted: moved={moved} obj={best_obj:.2f} "
+              f"(Z1={rh['obj1']:.1f} Z2={rh['obj2']:.1f} Z3={rh['obj3']:.1f})")
+    elif rh["feasible"]:
+        print(f"[Alg] Gurobi hints feasible but not better "
+              f"({rh['objective']:.2f} >= {best_obj:.2f}) -- keeping baseline for engine.")
+    else:
+        print(f"[Alg] Gurobi hint state infeasible (stage={rh['stage']}) -- keeping baseline.")
+    return best_sol, best_obj
+
+
+def _apply_bay_hints(hint_assign: dict,
+                     prob_info: dict, bays: list[Bay],
+                     blocks_data: list[dict], bay_weights: list[float],
+                     w1: float, w2: float, w3: float,
+                     assignments: dict, bay_placed: list,
+                     bay_schedule: list, bay_loads: list,
+                     deadline: float) -> int:
+    """
+    Attempt to move each block to its Gurobi-hinted bay. No objective gate --
+    we accept any feasible placement in the target bay to let the engine explore
+    a structurally different region. Falls back to best available bay if the
+    target is infeasible. Returns number of blocks successfully moved to hint bay.
+    """
+    # Process in release-time order so early blocks settle first (fewer conflicts).
+    to_move = sorted(
+        [bid for bid in hint_assign
+         if bid in assignments and hint_assign[bid] != assignments[bid]["bay_id"]],
+        key=lambda bid: blocks_data[bid]["release_time"])
+
+    moved = 0
+    for bid in to_move:
+        if time.monotonic() >= deadline:
+            break
+        if bid not in assignments or assignments[bid]["bay_id"] == hint_assign[bid]:
+            continue
+        target_j = hint_assign[bid]
+        old = _remove_block(bid, assignments, bay_placed, bay_schedule,
+                            bay_loads, blocks_data)
+        new = _try_place_block(bid, prob_info, bays, bay_placed, bay_schedule,
+                               bay_loads, bay_weights, w1, w2, w3,
+                               restrict_bay=target_j)
+        if new is None:
+            # Target bay infeasible -- try any bay.
+            new = _try_place_block(bid, prob_info, bays, bay_placed, bay_schedule,
+                                   bay_loads, bay_weights, w1, w2, w3)
+        if new is None:
+            _insert_block(old, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+        else:
+            _insert_block(new, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+            if new["bay_id"] == target_j:
+                moved += 1
+    return moved
+
+
+def _fast_candidate_positions(bay_w, bay_h, placed_blocks, blk_bb):
+    """
+    Drop-in replacement for bg._candidate_positions that bounds the candidate set
+    on crowded bays. The baseline builds the full cross-product of every placed
+    block's right/top edge (O(P^2) candidates), which combined with the per-
+    candidate slot search makes placement ~O(P^3). On a crowded bay we keep only
+    the _FAST_K smallest x and y edges (the bottom-left region the fill heuristic
+    favors anyway), capping candidates to _FAST_K^2.
+
+    TIME-AWARE, like the entry cap: the position cap only kicks in once
+    _CONSTRUCT_DEADLINE has passed. Before it (or when budget is ample), the full
+    cross-product is returned -- byte-identical to the baseline -- so congested
+    instances that finish construction in time keep their best placement and do
+    not regress (the always-on cap pushed prob_13/14/18 into a worse basin: prob_13
+    156379 -> 180198). Only a construction that would overrun the budget gets the
+    capped tail, which buys the engine its time on the dense set-2 instances.
+    """
+    _baseline_tick()
+    lx0, ly0, lx1, ly1 = blk_bb
+    xs = {max(0, math.ceil(-lx0))}
+    ys = {max(0, math.ceil(-ly0))}
+    for b in placed_blocks:
+        bb = b.bounding_rect()
+        xs.add(math.ceil(bb[2] - lx0))
+        ys.add(math.ceil(bb[3] - ly0))
+    sx, sy = sorted(xs), sorted(ys)
+    if (len(placed_blocks) > _FAST_MIN and _CONSTRUCT_DEADLINE is not None
+            and time.monotonic() > _CONSTRUCT_DEADLINE):
+        sx, sy = sx[:_FAST_K_ACTIVE], sy[:_FAST_K_ACTIVE]
+    candidates = []
+    for x in sx:
+        for y in sy:
+            if x + lx1 <= bay_w + 1e-6 and y + ly1 <= bay_h + 1e-6:
+                candidates.append((int(x), int(y)))
+    return candidates
+
+
+def _entry_capped_slot(new_blk, bay, placed_in_bay, schedule_in_bay,  # noqa: C901
+                       r_time, proc):
+    """Time-aware drop-in for bg._find_earliest_slot. The body is a faithful copy
+    of the baseline's: it tries candidate entry times in ascending order and
+    returns the first that passes the Stage-2/3/4 crane and collision checks. The
+    ONLY change is that once _CONSTRUCT_DEADLINE has passed, just the _ENTRY_TIGHT
+    earliest entries are tried -- so on a huge instance the last blocks are placed
+    quickly and construction finishes in time, rather than spending the whole
+    budget on Shapely crane checks and overrunning into the trivial fallback.
+
+    Before the deadline (or when _CONSTRUCT_DEADLINE is None) the full entry set is
+    used, identical to the baseline. This never produces a false-feasible slot:
+    check_feasibility gates the final solution, and a too-aggressive cap only makes
+    placement rougher, which the repair pass and engine recover."""
+    _baseline_tick()
+    cap = (_ENTRY_TIGHT if (_CONSTRUCT_DEADLINE is not None
+                            and time.monotonic() > _CONSTRUCT_DEADLINE) else None)
+    candidate_entries = sorted({r_time} | {e for _, e in schedule_in_bay if e > r_time})
+    if cap is not None:
+        candidate_entries = candidate_entries[:cap]
+
+    for entry_candidate in candidate_entries:
+        entry  = max(r_time, entry_candidate)
+        exit_t = entry + proc
+        present_at_entry = [
+            b for b, (a, e) in zip(placed_in_bay, schedule_in_bay)
+            if a < entry < e]
+        if bg.check_entry(bay, present_at_entry, new_blk, fast=True):
+            continue
+        present_at_exit = [new_blk] + [
+            b for b, (a, e) in zip(placed_in_bay, schedule_in_bay)
+            if a < exit_t < e]
+        if bg.check_exit(bay, present_at_exit, new_blk, fast=True):
+            continue
+        s4_blocked = False
+        for b_other, (a_other, e_other) in zip(placed_in_bay, schedule_in_bay):
+            if a_other < entry or e_other > exit_t:
+                continue
+            if not bg._time_overlaps(entry, exit_t, a_other, e_other):
+                continue
+            if bg.check_collisions(bay, [new_blk, b_other]):
+                s4_blocked = True
+                break
+        if s4_blocked:
+            continue
+        return entry, exit_t
+    return None, None
+
+
+def _run_baseline(prob_info: dict, budget: float,
+                  construct_deadline: float | None = None,
+                  hard_deadline: float | None = None) -> dict | None:
+    """Phase-1 baseline build. Swaps two bounded helpers into bg for the duration
+    (their file ships unmodified): _fast_candidate_positions caps candidate
+    POSITIONS on crowded bays, and _entry_capped_slot caps candidate ENTRY times
+    once construct_deadline passes. Both keep dense instances from overrunning the
+    budget into the trivial fallback while leaving placement uncapped whenever
+    there is time for it. construct_deadline=None leaves entries uncapped.
+
+    hard_deadline (absolute monotonic): if the build blows past it, the hooks raise
+    _BaselineAbort and we return None so the caller can fall back to the trivial base
+    and hand the freed budget to the engine. None disables the abort."""
+    if not _FAST_PLACE and not _ENTRY_CAP_ON:
+        return bg.greedyalgorithm(prob_info, budget)
+    global _FAST_K_ACTIVE, _CONSTRUCT_DEADLINE, _BASELINE_DEADLINE
+    n = len(prob_info["blocks"])
+    _FAST_K_ACTIVE = max(6, min(_FAST_K, 1800 // max(n, 1)))
+    # Both the position cap (_fast_candidate_positions) and the entry cap
+    # (_entry_capped_slot) gate on this deadline, so set it whenever either is on.
+    _CONSTRUCT_DEADLINE = (construct_deadline
+                           if (_ENTRY_CAP_ON or _FAST_PLACE) else None)
+    _BASELINE_DEADLINE = hard_deadline
+    orig_cand, orig_slot = bg._candidate_positions, bg._find_earliest_slot
+    if _FAST_PLACE:
+        bg._candidate_positions = _fast_candidate_positions
+    if _ENTRY_CAP_ON:
+        bg._find_earliest_slot = _entry_capped_slot
+    try:
+        return bg.greedyalgorithm(prob_info, budget)
+    except _BaselineAbort:
+        return None  # overran the cap -> caller uses trivial base + gives engine the time
+    finally:
+        bg._candidate_positions = orig_cand
+        bg._find_earliest_slot = orig_slot
+        _FAST_K_ACTIVE = _FAST_K
+        _CONSTRUCT_DEADLINE = None
+        _BASELINE_DEADLINE = None
+
+
+def _conservative_slot(new_blk, bay, placed_in_bay, schedule_in_bay,
+                       r_time, proc):
+    """
+    Drop-in replacement for bg._find_earliest_slot with the PRE-Jun-12
+    co-presence semantics: a block entering at the same time-point is treated
+    as already present (a_k <= entry, vs the official strict a_k < entry), and
+    boundary-equal blocks are excluded from the stage-4 interior pre-check.
+
+    Strictly conservative vs the official checker, so every slot it returns is
+    also valid under the relaxed rules. The baseline greedy built on these
+    semantics spreads same-time entries apart, which lands the engine in a
+    different (sometimes much better) basin -- recovering it is the whole point
+    of the Phase-4 second start (see ogc2026-june12-update: prob_2 12,510 ->
+    5,480; prob_12 257,837 -> 126,231).
+    """
+    candidate_entries = sorted(
+        {r_time} | {e for _, e in schedule_in_bay if e > r_time})
+
+    for entry_candidate in candidate_entries:
+        entry = max(r_time, entry_candidate)
+        exit_t = entry + proc
+
+        present_at_entry = [
+            b for b, (a, e) in zip(placed_in_bay, schedule_in_bay)
+            if a <= entry < e
+        ]
+        if check_entry(bay, present_at_entry, new_blk, fast=True):
+            continue
+
+        present_at_exit = [new_blk] + [
+            b for b, (a, e) in zip(placed_in_bay, schedule_in_bay)
+            if a < exit_t < e
+        ]
+        if check_exit(bay, present_at_exit, new_blk, fast=True):
+            continue
+
+        s4_blocked = False
+        for b_other, (a_other, e_other) in zip(placed_in_bay, schedule_in_bay):
+            if a_other <= entry or e_other >= exit_t:
+                continue
+            if not (entry < e_other and a_other < exit_t):
+                continue
+            if check_collisions(bay, [new_blk, b_other]):
+                s4_blocked = True
+                break
+        if s4_blocked:
+            continue
+
+        return entry, exit_t
+
+    return None, None
+
+
+def _conservative_start(prob_info: dict, baseline_cost: float,
+                        engine_deadline: float):
+    """
+    Build the Phase-4 second start: the baseline greedy re-run under
+    conservative slot semantics (caller must have _conservative_slot swapped
+    into bg). Budgeted from the observed Phase-1 cost; returns parsed state or
+    None when the remaining budget can't fit another baseline build.
+    """
+    budget = min(baseline_cost + 10.0,
+                 0.5 * (engine_deadline - time.monotonic()))
+    if budget < 5.0:
+        return None
+    with redirect_stdout(StringIO()):
+        sol = bg.greedyalgorithm(prob_info, budget)
+    return _parse_solution(prob_info, sol)
+
+
+def _shake(prob_info: dict, bays: list[Bay], blocks_data: list[dict],
+           bay_weights: list[float], w1: float, w2: float, w3: float,
+           assignments: dict, bay_placed: list, bay_schedule: list,
+           bay_loads: list, rng: random.Random, deadline: float) -> None:
+    """
+    Ruin-and-recreate perturbation: remove ~12% of blocks (half tardiest, half
+    random), then greedily reinsert them in random order. Individual reinsertions
+    are gated by the incremental checker, but the combined result is NOT
+    guaranteed feasible (forced placements) -- the caller must full-check.
+    """
+    bids = list(assignments.keys())
+    k = min(len(bids), max(4, len(bids) // 8))
+    tardy = sorted(bids, key=lambda b: -max(
+        0.0, assignments[b]["exit"] - blocks_data[b]["due_date"]))
+    chosen = set(tardy[:k // 2])
+    while len(chosen) < k:
+        chosen.add(bids[rng.randrange(len(bids))])
+    removed = [_remove_block(bid, assignments, bay_placed, bay_schedule,
+                             bay_loads, blocks_data) for bid in chosen]
+    rng.shuffle(removed)
+    for old in removed:
+        bid = old["block_id"]
+        new = None
+        if time.monotonic() < deadline:
+            new = _try_place_block(bid, prob_info, bays, bay_placed,
+                                   bay_schedule, bay_loads, bay_weights,
+                                   w1, w2, w3)
+        if new is None or not _incr_feasible_insert(prob_info, bays,
+                                                    assignments, bid, new):
+            if _incr_feasible_insert(prob_info, bays, assignments, bid, old):
+                new = old
+            else:
+                new = _force_place_assign(bid, prob_info, bays, bay_schedule)
+        _insert_block(new, bay_placed, bay_schedule, bay_loads,
+                      blocks_data, assignments)
+
+
+def _restart_candidate(prob_info: dict, bays: list[Bay],
+                       blocks_data: list[dict], bay_weights: list[float],
+                       w1: float, w2: float, w3: float,
+                       state, engine_deadline: float):
+    """Run repair (if needed) + engine on a fresh start state; return the
+    full-checked (solution, result) or None if it never reached feasibility."""
+    assignments, bay_placed, bay_schedule, bay_loads = state
+    cand = {"operations": _build_operations(assignments)}
+    with redirect_stdout(StringIO()):
+        r0 = check_feasibility(prob_info, cand)
+    if not r0["feasible"]:
+        ok = _repair_to_feasible(
+            prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+            assignments, bay_placed, bay_schedule, bay_loads,
+            min(time.monotonic() + 10.0, engine_deadline))
+        if not ok:
+            return None
+        with redirect_stdout(StringIO()):
+            r0 = check_feasibility(
+                prob_info, {"operations": _build_operations(assignments)})
+        if not r0["feasible"]:
+            return None
+    cand_sol, _ = _reinsertion_engine(
+        prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+        assignments, bay_placed, bay_schedule, bay_loads,
+        r0["objective"], engine_deadline)
+    with redirect_stdout(StringIO()):
+        rc = check_feasibility(prob_info, cand_sol)
+    return cand_sol, rc
+
+
+def _conservative_iteration(prob_info: dict, bays: list[Bay],
+                            blocks_data: list[dict], bay_weights: list[float],
+                            w1: float, w2: float, w3: float,
+                            baseline_cost: float, engine_deadline: float):
+    """
+    Phase-4 iteration 1: the full conservative pipeline (baseline rebuild +
+    engine) with _conservative_slot swapped into bg for its whole duration --
+    the engine's slot lookups must use the same semantics that shaped the
+    start, or the basin isn't reproduced. Returns _restart_candidate's result.
+    """
+    orig_slot = bg._find_earliest_slot
+    bg._find_earliest_slot = _conservative_slot
+    try:
+        state = _conservative_start(prob_info, baseline_cost, engine_deadline)
+        if state is None:
+            return None
+        return _restart_candidate(prob_info, bays, blocks_data, bay_weights,
+                                  w1, w2, w3, state, engine_deadline)
+    finally:
+        bg._find_earliest_slot = orig_slot
+
+
+def _legacy_iteration(prob_info: dict, bays: list[Bay],
+                      blocks_data: list[dict], bay_weights: list[float],
+                      w1: float, w2: float, w3: float,
+                      baseline_cost: float, engine_deadline: float):
+    """
+    Phase-4 iteration: rebuild the start from the legacy (pre-Jun-12) baseline,
+    then run the engine. The legacy baseline carries old slot AND old placement
+    together, reproducing the exact old basin that beats the current baseline on
+    prob_5/6/12. No slot swap is needed (the legacy module is self-contained);
+    the engine then runs under the current relaxed semantics, which can only
+    match-or-exceed the old basin (best-seen protects the floor). Returns
+    _restart_candidate's result, or None when legacy is unavailable or there is
+    no budget for another baseline build.
+
+    Legacy placement may go out of bounds on trap-block instances; such starts
+    come back infeasible and are repaired-or-discarded by _restart_candidate, so
+    this can never ship an infeasible solution.
+    """
+    if _legacy is None:
+        return None
+    budget = min(baseline_cost + 10.0,
+                 0.5 * (engine_deadline - time.monotonic()))
+    if budget < 5.0:
+        return None
+    with redirect_stdout(StringIO()):
+        sol = _legacy.greedyalgorithm(prob_info, budget)
+    state = _parse_solution(prob_info, sol)
+    return _restart_candidate(prob_info, bays, blocks_data, bay_weights,
+                              w1, w2, w3, state, engine_deadline)
+
+
+def _balanced_bay_of(blocks_data: list[dict], n_bays: int) -> dict[int, int]:
+    """Assign each block (release order) to the least area*workload-loaded bay so far.
+
+    A global load-balanced assignment -- a deliberate contrast to the baseline's per-block
+    tardiness-greedy assignment. The engine reaches a different (often better on dense,
+    tardiness-dominated instances) basin from this start; see _assignment_iteration.
+    """
+    load = [0.0] * n_bays
+    bay_of: dict[int, int] = {}
+    for bid in sorted(range(len(blocks_data)),
+                      key=lambda i: blocks_data[i]["release_time"]):
+        j = min(range(n_bays), key=lambda b: load[b])
+        bay_of[bid] = j
+        bb = bg._block_bbox(blocks_data[bid], 0)
+        load[j] += (bb[2] - bb[0]) * (bb[3] - bb[1]) * blocks_data[bid]["workload"]
+    return bay_of
+
+
+def _assignment_start(prob_info: dict, bays: list[Bay], blocks_data: list[dict],
+                      bay_weights: list[float], w1: float, w2: float, w3: float,
+                      bay_of: dict[int, int], deadline: float):
+    """Build a feasible concurrent-schedule state that honors bay_of as far as feasible.
+
+    Place each block (release order) into its assigned bay via _try_place_block, gated by
+    _incr_feasible_insert (a never-false-feasible superset of stage 5); on rejection fall back
+    to the best feasible bay anywhere, then to _force_place_assign (an empty-bay window, always
+    feasible). Returns a fresh (assignments, bay_placed, bay_schedule, bay_loads) state, or None
+    on timeout. Any residual infeasibility is repaired-or-discarded by the caller.
+    """
+    n_bays = len(bays)
+    bay_placed: list[list[Block]] = [[] for _ in range(n_bays)]
+    bay_schedule: list[list[tuple]] = [[] for _ in range(n_bays)]
+    bay_loads = [0.0] * n_bays
+    assignments: dict = {}
+    for bid in sorted(range(len(blocks_data)),
+                      key=lambda i: blocks_data[i]["release_time"]):
+        if time.monotonic() >= deadline:
+            return None
+        a = _try_place_block(bid, prob_info, bays, bay_placed, bay_schedule, bay_loads,
+                             bay_weights, w1, w2, w3, restrict_bay=bay_of[bid])
+        if a is None or not _incr_feasible_insert(prob_info, bays, assignments, bid, a):
+            a = _try_place_block(bid, prob_info, bays, bay_placed, bay_schedule,
+                                 bay_loads, bay_weights, w1, w2, w3)
+        if a is None or not _incr_feasible_insert(prob_info, bays, assignments, bid, a):
+            a = _force_place_assign(bid, prob_info, bays, bay_schedule)
+        _insert_block(a, bay_placed, bay_schedule, bay_loads, blocks_data, assignments)
+    return assignments, bay_placed, bay_schedule, bay_loads
+
+
+def _assignment_iteration(prob_info: dict, bays: list[Bay],
+                          blocks_data: list[dict], bay_weights: list[float],
+                          w1: float, w2: float, w3: float,
+                          baseline_cost: float, engine_deadline: float):
+    """Phase-4 iteration: seed the engine from a load-balanced bay assignment (a basin the
+    baseline's tardiness-greedy assignment never reaches), then optimize. Returns
+    _restart_candidate's (solution, result) or None if the seed could not be built in time.
+
+    Building the seed re-runs _try_place_block per block, so it costs ~one baseline rebuild;
+    bound it like _legacy_iteration -- by the original baseline cost, and never more than half
+    the remaining Phase-4 budget -- so it leaves room for its own engine run plus later shakes.
+    """
+    build_budget = min(baseline_cost + 10.0,
+                       0.5 * (engine_deadline - time.monotonic()))
+    if build_budget < 5.0:
+        return None
+    bay_of = _balanced_bay_of(blocks_data, len(bays))
+    state = _assignment_start(prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                              bay_of, time.monotonic() + build_budget)
+    if state is None:
+        return None
+    return _restart_candidate(prob_info, bays, blocks_data, bay_weights,
+                              w1, w2, w3, state, engine_deadline)
+
+
+def _phase_restarts(prob_info: dict, bays: list[Bay],
+                    blocks_data: list[dict], bay_weights: list[float],
+                    w1: float, w2: float, w3: float,
+                    best_sol: dict, best_obj: float, best_box: list,
+                    baseline_cost: float, engine_deadline: float):
+    """
+    Phase 4: start diversification while budget remains. Iteration 0 reruns
+    baseline+engine under conservative slot semantics; iteration 1 reruns from
+    the legacy (pre-Jun-12) baseline; both reach different, often better basins
+    than the relaxed baseline's (see ogc2026-june12-update). Later iterations
+    shake the incumbent and re-run the engine. Improvement-or-noop: candidates
+    are adopted only when the full checker says feasible AND strictly better, so
+    this phase can never lose ground. No-op when OGC_RESTARTS=0 or no budget.
+    """
+    if not _RESTARTS or time.monotonic() >= engine_deadline - 3.0:
+        return best_sol, best_obj
+    print(f"[Alg] Phase 4: restarts "
+          f"({engine_deadline - time.monotonic():.1f}s budget) ...")
+    rng = random.Random(0x5EED)
+    it = 0
+    while time.monotonic() < engine_deadline - 3.0:
+        cur, it = it, it + 1   # advance every pass so a None start can't spin
+        try:
+            if cur == 0:
+                # Legacy first: it reproduces the exact old basin and is the
+                # strongest single candidate for the instances Phase 4 targets.
+                out = _legacy_iteration(
+                    prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                    baseline_cost, engine_deadline)
+            elif cur == 1:
+                out = _conservative_iteration(
+                    prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                    baseline_cost, engine_deadline)
+            elif cur == 2 and _ASSIGN_RESTART:
+                out = _assignment_iteration(
+                    prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                    baseline_cost, engine_deadline)
+            else:
+                assignments, bay_placed, bay_schedule, bay_loads = \
+                    _parse_solution(prob_info, best_sol)
+                _shake(prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                       assignments, bay_placed, bay_schedule, bay_loads,
+                       rng, engine_deadline)
+                out = _restart_candidate(
+                    prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                    (assignments, bay_placed, bay_schedule, bay_loads),
+                    engine_deadline)
+        except _Timeout:
+            raise
+        except Exception as e:
+            print(f"[Alg] Restart iteration failed ({e}) -- continuing.")
+            continue
+        if out is None:
+            continue
+        cand_sol, rc = out
+        if rc["feasible"] and rc["objective"] < best_obj - 1e-6:
+            best_sol, best_obj = cand_sol, rc["objective"]
+            best_box[0] = best_sol
+            print(f"[Alg] Restart improved: obj={best_obj:.2f}")
+    return best_sol, best_obj
+
+
+def _snapshot_state(assignments: dict, bay_placed: list,
+                    bay_schedule: list, bay_loads: list) -> tuple:
+    """Cheap full-state copy for a try-or-revert move. Block objects are never mutated
+    in place (only appended/popped), so copying the list spines is enough -- no deep
+    copy of the geometry. Pair with _restore_state."""
+    return (
+        {bid: dict(a) for bid, a in assignments.items()},
+        [list(p) for p in bay_placed],
+        [list(s) for s in bay_schedule],
+        list(bay_loads),
+    )
+
+
+def _restore_state(snap: tuple, assignments: dict, bay_placed: list,
+                   bay_schedule: list, bay_loads: list) -> None:
+    """Restore state captured by _snapshot_state, mutating the caller's containers
+    in place (callers hold references to these exact lists/dict)."""
+    sa, sp, ss, sl = snap
+    assignments.clear()
+    assignments.update(sa)
+    for j in range(len(bay_placed)):
+        bay_placed[j][:] = sp[j]
+        bay_schedule[j][:] = ss[j]
+    bay_loads[:] = sl
+
+
+def _resequence_bay_pass(prob_info: dict, bays: list[Bay],
+                         blocks_data: list[dict], bay_weights: list[float],
+                         w1: float, w2: float, w3: float,
+                         assignments: dict, bay_placed: list, bay_schedule: list,
+                         bay_loads: list, best_obj: float, deadline: float) -> float:
+    """Whole-bay EDD re-sequence: for each bay holding a tardy block, rip out all its
+    blocks and reinsert them earliest-due-date first so tight-due blocks claim early
+    slots. Attacks the entry-ordering that per-block moves can't change. Kept only if
+    the objective strictly improves, else fully reverted -- so it can never regress.
+    Returns the (possibly improved) best_obj. Mutates state in place when it improves.
+    """
+    for j in range(len(bays)):
+        if time.monotonic() >= deadline:
+            break
+        bay_bids = [bid for bid, a in assignments.items() if a["bay_id"] == j]
+        if len(bay_bids) < 2:
+            continue
+        if not any(assignments[bid]["exit"] > blocks_data[bid]["due_date"]
+                   for bid in bay_bids):
+            continue  # no tardy block in this bay -> nothing to gain
+
+        snap = _snapshot_state(assignments, bay_placed, bay_schedule, bay_loads)
+        for bid in bay_bids:
+            _remove_block(bid, assignments, bay_placed, bay_schedule,
+                          bay_loads, blocks_data)
+
+        placed_ok = True
+        for bid in sorted(bay_bids, key=lambda b: blocks_data[b]["due_date"]):
+            na = _try_place_block(bid, prob_info, bays, bay_placed, bay_schedule,
+                                  bay_loads, bay_weights, w1, w2, w3, restrict_bay=j)
+            if na is None:
+                placed_ok = False
+                break
+            _insert_block(na, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+
+        newobj = (_compute_objective_approx(prob_info, assignments, bay_loads,
+                                            bay_weights) if placed_ok else float("inf"))
+        if placed_ok and newobj < best_obj - 1e-6:
+            best_obj = newobj
+        else:
+            _restore_state(snap, assignments, bay_placed, bay_schedule, bay_loads)
+    return best_obj
+
+
+def _chain_obstructors(bid: int, assignments: dict, blocks_data: list[dict],
+                       cap: int) -> list[int]:
+    """Blocks that hog bid's bay during the window bid wants to enter (release ..
+    current entry) -- the ones whose eviction could pull bid earlier. Ordered by
+    workload (biggest space hogs first), capped so the chain stays bounded."""
+    a = assignments[bid]
+    j, e_bid = a["bay_id"], a["entry"]
+    r_bid = blocks_data[bid]["release_time"]
+    obs = [oid for oid, oa in assignments.items()
+           if oid != bid and oa["bay_id"] == j
+           and oa["exit"] > r_bid and oa["entry"] < e_bid]
+    obs.sort(key=lambda oid: -blocks_data[oid]["workload"])
+    return obs[:cap]
+
+
+def _try_eject_chain(bid: int, depth: int, start_obj: float,
+                     prob_info: dict, bays: list[Bay], blocks_data: list[dict],
+                     bay_weights: list[float], w1: float, w2: float, w3: float,
+                     assignments: dict, bay_placed: list, bay_schedule: list,
+                     bay_loads: list, deadline: float) -> bool:
+    """Recursive ejection chain for tardy block bid. Contract: returns True having
+    mutated state to a config with objective < start_obj - eps, or False having left
+    state exactly as found (snapshot/restore per branch guarantees this). Recursion
+    re-homes each evicted obstructor; depth is bounded by _EJECT_DEPTH."""
+    if time.monotonic() >= deadline or depth > _EJECT_DEPTH:
+        return False
+    due_bid = blocks_data[bid]["due_date"]
+    cur_tard = max(0, assignments[bid]["exit"] - due_bid)
+    if cur_tard <= 0:
+        return False
+    j = assignments[bid]["bay_id"]
+    for Y in _chain_obstructors(bid, assignments, blocks_data, _EJECT_K):
+        if time.monotonic() >= deadline:
+            break
+        branch = _snapshot_state(assignments, bay_placed, bay_schedule, bay_loads)
+        _remove_block(Y, assignments, bay_placed, bay_schedule, bay_loads, blocks_data)
+        _remove_block(bid, assignments, bay_placed, bay_schedule, bay_loads, blocks_data)
+        newX = _try_place_block(bid, prob_info, bays, bay_placed, bay_schedule,
+                                bay_loads, bay_weights, w1, w2, w3, restrict_bay=j)
+        if (newX is None or max(0, newX["exit"] - due_bid) >= cur_tard
+                or not _incr_feasible_insert(prob_info, bays, assignments, bid, newX)):
+            _restore_state(branch, assignments, bay_placed, bay_schedule, bay_loads)
+            continue
+        _insert_block(newX, bay_placed, bay_schedule, bay_loads, blocks_data, assignments)
+        newY = _try_place_block(Y, prob_info, bays, bay_placed, bay_schedule,
+                                bay_loads, bay_weights, w1, w2, w3)
+        if newY is None or not _incr_feasible_insert(prob_info, bays, assignments, Y, newY):
+            _restore_state(branch, assignments, bay_placed, bay_schedule, bay_loads)
+            continue
+        _insert_block(newY, bay_placed, bay_schedule, bay_loads, blocks_data, assignments)
+        if _compute_objective_approx(prob_info, assignments, bay_loads,
+                                     bay_weights) < start_obj - 1e-6:
+            return True  # chain closed with a net gain
+        if _try_eject_chain(Y, depth + 1, start_obj, prob_info, bays, blocks_data,
+                            bay_weights, w1, w2, w3, assignments, bay_placed,
+                            bay_schedule, bay_loads, deadline):
+            return True  # re-homing Y cascaded into a net gain
+        _restore_state(branch, assignments, bay_placed, bay_schedule, bay_loads)
+    return False
+
+
+def _ejection_chain_pass(prob_info: dict, bays: list[Bay],
+                         blocks_data: list[dict], bay_weights: list[float],
+                         w1: float, w2: float, w3: float,
+                         assignments: dict, bay_placed: list, bay_schedule: list,
+                         bay_loads: list, best_obj: float, deadline: float) -> float:
+    """Bounded-depth ejection chain over tardy blocks, most-tardy first. Each block's
+    chain either lowers the objective (kept) or no-ops, so this pass cannot regress.
+    Returns the (possibly improved) best_obj; mutates state in place on improvement."""
+    tardy = sorted(
+        [bid for bid, a in assignments.items()
+         if a["exit"] > blocks_data[bid]["due_date"]],
+        key=lambda b: -(assignments[b]["exit"] - blocks_data[b]["due_date"]))
+    for X in tardy:
+        if time.monotonic() >= deadline:
+            break
+        if X not in assignments or assignments[X]["exit"] <= blocks_data[X]["due_date"]:
+            continue  # already fixed by an earlier chain
+        start_obj = _compute_objective_approx(prob_info, assignments,
+                                              bay_loads, bay_weights)
+        if _try_eject_chain(X, 0, start_obj, prob_info, bays, blocks_data,
+                            bay_weights, w1, w2, w3, assignments, bay_placed,
+                            bay_schedule, bay_loads, deadline):
+            best_obj = _compute_objective_approx(prob_info, assignments,
+                                                 bay_loads, bay_weights)
+    return best_obj
+
+
+def _make_room_pass(prob_info: dict, bays: list[Bay],  # noqa: C901 - validated engine pass, refactor deferred until post-competition
+                    blocks_data: list[dict], bay_weights: list[float],
+                    w1: float, w2: float, w3: float,
+                    assignments: dict, bay_placed: list, bay_schedule: list,
+                    bay_loads: list, best_obj: float, deadline: float) -> None:
+    """
+    For each remaining tardy block X, try a 2-block coordinated move:
+    1. Remove X and find its best early-entry candidate new_X.
+    2. Find all blocks that conflict with new_X (crane or spatial).
+    3. For each conflicting block B: remove B jointly, place X at new_X,
+       then find B a new placement in the resulting state.
+    4. Accept the 2-block move only if the total objective strictly improves.
+    Mutates assignments/bay_placed/bay_schedule/bay_loads in-place.
+    """
+    tardy_bids = sorted(
+        [bid for bid, a in assignments.items()
+         if a["exit"] > blocks_data[bid]["due_date"]],
+        key=lambda bid: -(assignments[bid]["exit"] - blocks_data[bid]["due_date"]))
+
+    for Xbid in tardy_bids:
+        if time.monotonic() >= deadline:
+            break
+        Xa_cur = assignments[Xbid]
+
+        if time.monotonic() >= deadline:
+            break
+        old_X = _remove_block(Xbid, assignments, bay_placed, bay_schedule,
+                               bay_loads, blocks_data)
+        if time.monotonic() >= deadline:
+            _insert_block(old_X, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+            break
+        new_X = _try_place_block(Xbid, prob_info, bays, bay_placed, bay_schedule,
+                                  bay_loads, bay_weights, w1, w2, w3)
+        if new_X is None or max(0, new_X["exit"] - blocks_data[Xbid]["due_date"]) >= max(0, Xa_cur["exit"] - blocks_data[Xbid]["due_date"]):
+            _insert_block(old_X, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+            continue
+
+        # Find all conflicting blocks for new_X
+        jNew, eNew, xNew = new_X["bay_id"], new_X["entry"], new_X["exit"]
+        X_blk = _blk(prob_info, Xbid, new_X)
+        bay = bays[jNew]
+        same_bay = [(bid, a) for bid, a in assignments.items() if a["bay_id"] == jNew]
+
+        if time.monotonic() >= deadline:
+            _insert_block(old_X, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+            break
+
+        blocker_ids = set()
+        present_at_entry = [_blk(prob_info, bid, a) for bid, a in same_bay
+                            if a["entry"] <= eNew and a["exit"] > eNew]
+        for o in check_entry(bay, present_at_entry, X_blk):
+            if o.existing_block.block_id != Xbid:
+                blocker_ids.add(o.existing_block.block_id)
+        for bid, a in same_bay:
+            eY, xY = a["entry"], a["exit"]
+            Y = _blk(prob_info, bid, a)
+            if eNew <= eY < xNew and check_entry(bay, [X_blk], Y, fast=True):
+                blocker_ids.add(bid)
+            if eNew < xY <= xNew and check_exit(bay, [X_blk], Y, fast=True):
+                blocker_ids.add(bid)
+            if eY < xNew and eNew < xY and check_collisions(bay, [X_blk, Y]):
+                blocker_ids.add(bid)
+
+        if not blocker_ids:
+            _insert_block(old_X, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+            continue
+
+        # Try each blocker: remove B, place X at new_X, find B a new home
+        moved = False
+        for Bbid in blocker_ids:
+            if time.monotonic() >= deadline or Bbid not in assignments:
+                break
+            old_B = _remove_block(Bbid, assignments, bay_placed, bay_schedule,
+                                   bay_loads, blocks_data)
+            if time.monotonic() >= deadline:
+                _insert_block(old_B, bay_placed, bay_schedule, bay_loads,
+                               blocks_data, assignments)
+                break
+            # Place X in the now-partially-cleared state
+            if _incr_feasible_insert(prob_info, bays, assignments, Xbid, new_X):
+                _insert_block(new_X, bay_placed, bay_schedule, bay_loads,
+                               blocks_data, assignments)
+                if time.monotonic() >= deadline:
+                    _remove_block(Xbid, assignments, bay_placed, bay_schedule,
+                                   bay_loads, blocks_data)
+                    _insert_block(old_B, bay_placed, bay_schedule, bay_loads,
+                                   blocks_data, assignments)
+                    break
+                # Find B a new placement with X already in place
+                new_B = _try_place_block(Bbid, prob_info, bays, bay_placed,
+                                          bay_schedule, bay_loads, bay_weights,
+                                          w1, w2, w3)
+                if new_B is not None and _incr_feasible_insert(
+                        prob_info, bays, assignments, Bbid, new_B):
+                    _insert_block(new_B, bay_placed, bay_schedule, bay_loads,
+                                   blocks_data, assignments)
+                    newobj = _compute_objective_approx(prob_info, assignments,
+                                                       bay_loads, bay_weights)
+                    if newobj < best_obj - 1e-6:
+                        best_obj = newobj
+                        moved = True
+                        break
+                    # Revert B's new placement
+                    _remove_block(Bbid, assignments, bay_placed, bay_schedule,
+                                   bay_loads, blocks_data)
+                # Revert X
+                _remove_block(Xbid, assignments, bay_placed, bay_schedule,
+                               bay_loads, blocks_data)
+            # Revert B to original
+            _insert_block(old_B, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+
+        if not moved:
+            _insert_block(old_X, bay_placed, bay_schedule, bay_loads,
+                          blocks_data, assignments)
+
+
+def _bay_rebalance_pass(prob_info: dict, bays: list[Bay],  # noqa: C901 - validated engine pass, refactor deferred until post-competition
+                        blocks_data: list[dict], bay_weights: list[float],
+                        w1: float, w2: float, w3: float,
+                        assignments: dict, bay_placed: list, bay_schedule: list,
+                        bay_loads: list, best_obj: float, deadline: float) -> float:
+    """
+    Reduce Z2 (workload imbalance) and Z3 (preference) by relocating and
+    swapping blocks across bays. Two move types, both gated by the incremental
+    feasibility checker and accepted only on global-objective improvement:
+
+      RELOCATE: move a single block from its bay to another bay.
+      SWAP:     exchange the bays of two blocks (one from a heavy bay, one from
+                a lighter bay) — needed when a single move would overshoot.
+
+    Sweeps until no improving move is found or the deadline is hit. Mutates all
+    state structures in place; returns the updated best_obj.
+    """
+    n_bays = len(bays)
+    if n_bays < 2:
+        return best_obj
+
+    for _sweep in range(60):
+        if time.monotonic() >= deadline:
+            break
+        any_improve = False
+
+        # --- RELOCATION: heaviest-bay blocks first ---
+        wl = [bay_weights[j] * bay_loads[j] for j in range(n_bays)]
+        block_order = sorted(assignments.keys(),
+                             key=lambda bid: -wl[assignments[bid]["bay_id"]])
+        for Xbid in block_order:
+            if time.monotonic() >= deadline:
+                break
+            cur_bay = assignments[Xbid]["bay_id"]
+            old = _remove_block(Xbid, assignments, bay_placed, bay_schedule,
+                                 bay_loads, blocks_data)
+            # Target bays: lightest weighted-load first
+            target_bays = sorted([j for j in range(n_bays) if j != cur_bay],
+                                 key=lambda j: bay_weights[j] * bay_loads[j])
+            chosen = None
+            for tb in target_bays:
+                new = _try_place_block(Xbid, prob_info, bays, bay_placed,
+                                       bay_schedule, bay_loads, bay_weights,
+                                       w1, w2, w3, restrict_bay=tb)
+                if new is None or not _incr_feasible_insert(
+                        prob_info, bays, assignments, Xbid, new):
+                    continue
+                _insert_block(new, bay_placed, bay_schedule, bay_loads,
+                              blocks_data, assignments)
+                newobj = _compute_objective_approx(prob_info, assignments,
+                                                   bay_loads, bay_weights)
+                _remove_block(Xbid, assignments, bay_placed, bay_schedule,
+                               bay_loads, blocks_data)
+                if newobj < best_obj - 1e-6:
+                    chosen = new
+                    best_obj = newobj
+                    break
+            if chosen is not None:
+                _insert_block(chosen, bay_placed, bay_schedule, bay_loads,
+                              blocks_data, assignments)
+                any_improve = True
+            else:
+                _insert_block(old, bay_placed, bay_schedule, bay_loads,
+                              blocks_data, assignments)
+
+        if any_improve:
+            continue
+
+        # --- SWAP: exchange bays of two blocks (heavy bay <-> lighter bay) ---
+        wl = [bay_weights[j] * bay_loads[j] for j in range(n_bays)]
+        heavy = max(range(n_bays), key=lambda j: wl[j])
+        light = min(range(n_bays), key=lambda j: wl[j])
+        if heavy == light:
+            break
+        heavy_blocks = sorted([b for b, a in assignments.items() if a["bay_id"] == heavy],
+                              key=lambda b: -blocks_data[b]["workload"])
+        light_blocks = sorted([b for b, a in assignments.items() if a["bay_id"] == light],
+                              key=lambda b: blocks_data[b]["workload"])
+        swapped = False
+        for Abid in heavy_blocks[:25]:
+            if time.monotonic() >= deadline:
+                break
+            for Bbid in light_blocks[:25]:
+                if time.monotonic() >= deadline:
+                    break
+                # Only worth swapping if A heavier than B (moves load heavy->light)
+                if blocks_data[Abid]["workload"] <= blocks_data[Bbid]["workload"]:
+                    continue
+                oldA = _remove_block(Abid, assignments, bay_placed, bay_schedule,
+                                      bay_loads, blocks_data)
+                oldB = _remove_block(Bbid, assignments, bay_placed, bay_schedule,
+                                      bay_loads, blocks_data)
+                newA = _try_place_block(Abid, prob_info, bays, bay_placed,
+                                        bay_schedule, bay_loads, bay_weights,
+                                        w1, w2, w3, restrict_bay=light)
+                ok = False
+                if newA is not None and _incr_feasible_insert(
+                        prob_info, bays, assignments, Abid, newA):
+                    _insert_block(newA, bay_placed, bay_schedule, bay_loads,
+                                  blocks_data, assignments)
+                    newB = _try_place_block(Bbid, prob_info, bays, bay_placed,
+                                            bay_schedule, bay_loads, bay_weights,
+                                            w1, w2, w3, restrict_bay=heavy)
+                    if newB is not None and _incr_feasible_insert(
+                            prob_info, bays, assignments, Bbid, newB):
+                        _insert_block(newB, bay_placed, bay_schedule, bay_loads,
+                                      blocks_data, assignments)
+                        newobj = _compute_objective_approx(prob_info, assignments,
+                                                           bay_loads, bay_weights)
+                        if newobj < best_obj - 1e-6:
+                            best_obj = newobj
+                            swapped = True
+                            ok = True
+                        else:
+                            _remove_block(Bbid, assignments, bay_placed,
+                                           bay_schedule, bay_loads, blocks_data)
+                    if not ok:
+                        _remove_block(Abid, assignments, bay_placed, bay_schedule,
+                                       bay_loads, blocks_data)
+                if not ok:
+                    _insert_block(oldA, bay_placed, bay_schedule, bay_loads,
+                                  blocks_data, assignments)
+                    _insert_block(oldB, bay_placed, bay_schedule, bay_loads,
+                                  blocks_data, assignments)
+                else:
+                    break
+            if swapped:
+                break
+        if not swapped:
+            break
+
+    return best_obj
+
+
+def _try_pref_relocate(Xbid: int, prob_info: dict, bays: list[Bay],
+                       blocks_data: list[dict], bay_weights: list[float],
+                       w1: float, w2: float, w3: float,
+                       assignments: dict, bay_placed: list, bay_schedule: list,
+                       bay_loads: list, best_obj: float) -> tuple[bool, float]:
+    """Relocate Xbid to its best more-preferred bay that is feasible and lowers the
+    global objective. Tries target bays in descending preference order, accepting the
+    first improving one. Returns (improved, best_obj); state is mutated only if improved."""
+    cur_bay = assignments[Xbid]["bay_id"]
+    prefs = blocks_data[Xbid]["bay_preferences"]
+    targets = sorted([j for j in range(len(bays))
+                      if j != cur_bay and prefs[j] > prefs[cur_bay]],
+                     key=lambda j: -prefs[j])
+    if not targets:
+        return False, best_obj
+    old = _remove_block(Xbid, assignments, bay_placed, bay_schedule, bay_loads, blocks_data)
+    chosen = None
+    for tb in targets:
+        new = _try_place_block(Xbid, prob_info, bays, bay_placed, bay_schedule,
+                               bay_loads, bay_weights, w1, w2, w3, restrict_bay=tb)
+        if new is None or not _incr_feasible_insert(prob_info, bays, assignments, Xbid, new):
+            continue
+        _insert_block(new, bay_placed, bay_schedule, bay_loads, blocks_data, assignments)
+        newobj = _compute_objective_approx(prob_info, assignments, bay_loads, bay_weights)
+        _remove_block(Xbid, assignments, bay_placed, bay_schedule, bay_loads, blocks_data)
+        if newobj < best_obj - 1e-6:
+            chosen = new
+            best_obj = newobj
+            break
+    if chosen is not None:
+        _insert_block(chosen, bay_placed, bay_schedule, bay_loads, blocks_data, assignments)
+        return True, best_obj
+    _insert_block(old, bay_placed, bay_schedule, bay_loads, blocks_data, assignments)
+    return False, best_obj
+
+
+def _preference_relocate_pass(prob_info: dict, bays: list[Bay],
+                              blocks_data: list[dict], bay_weights: list[float],
+                              w1: float, w2: float, w3: float,
+                              assignments: dict, bay_placed: list, bay_schedule: list,
+                              bay_loads: list, best_obj: float, deadline: float) -> float:
+    """
+    Reduce Z3 (preference penalty) by relocating each misplaced block toward a
+    more-preferred bay. Complements _bay_rebalance_pass, whose moves are generated
+    heavy-bay -> light-bay (Z2-driven) and so never propose a Z3 move whose target bay
+    is not the lightest. Move generation here is Z3-driven (see _try_pref_relocate).
+
+    Pure improvement-or-noop: every move is gated by the incremental feasibility check
+    and the global approx objective (which carries w1*Z1 and w2*floor(Z2)), so a Z3 gain
+    that would add tardiness or over-imbalance the bays is rejected. Works for 2-bay
+    instances where the Z2 rebalance is structurally weak. Sweeps until no improving move
+    or the deadline; mutates state in place; returns the new best_obj.
+    """
+    if len(bays) < 2:
+        return best_obj
+    for _sweep in range(20):
+        if time.monotonic() >= deadline:
+            break
+        # Misplaced blocks, largest preference deficit first (biggest Z3 win).
+        cand = []
+        for bid, a in assignments.items():
+            prefs = blocks_data[bid]["bay_preferences"]
+            deficit = max(prefs) - prefs[a["bay_id"]]
+            if deficit > 0:
+                cand.append((deficit, bid))
+        if not cand:
+            break
+        cand.sort(reverse=True)
+        any_improve = False
+        for _deficit, Xbid in cand:
+            if time.monotonic() >= deadline:
+                break
+            improved, best_obj = _try_pref_relocate(
+                Xbid, prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+                assignments, bay_placed, bay_schedule, bay_loads, best_obj)
+            any_improve = any_improve or improved
+        if not any_improve:
+            break
+    return best_obj
+
+# ---------------------------------------------------------------------------
+# Trivial feasible fallback (guaranteed feasible, built in O(n))
+# ---------------------------------------------------------------------------
+
+def _trivial_feasible(prob_info: dict) -> dict:
+    """
+    Build a guaranteed-feasible solution with no search, in O(n_blocks).
+
+    Every block is given its OWN time window with no temporal overlap with any
+    other block (a global sequential schedule). Since at most one block is ever
+    present, there are no spatial collisions and no crane conflicts -- all five
+    feasibility stages pass trivially. The objective (heavy tardiness) is poor,
+    but a feasible solution scores positively whereas infeasible/timeout = -1.
+
+    This is the ultimate safety net: returned only if baseline + engine can't
+    finish within the time limit (e.g. a large instance handed a short budget,
+    where baseline's un-guarded Phase-1 placement would otherwise overrun).
+    """
+    blocks_data = prob_info["blocks"]
+    bays = [Bay.from_dict(d, i) for i, d in enumerate(prob_info["bays"])]
+    assignments = {}
+    cursor = 0
+    order = sorted(range(len(blocks_data)),
+                   key=lambda i: blocks_data[i]["release_time"])
+    for bid in order:
+        bd = blocks_data[bid]
+        placed = None
+        for j, bay in enumerate(bays):
+            for oi in range(len(bd["shape"])):
+                lx, ly, hx, hy = bg._block_bbox(bd, oi)
+                x = math.ceil(-lx - 1e-9)
+                y = math.ceil(-ly - 1e-9)
+                if x + hx <= bay.width + 1e-9 and y + hy <= bay.height + 1e-9:
+                    placed = (j, oi, int(x), int(y))
+                    break
+            if placed:
+                break
+        if placed is None:           # block fits nowhere cleanly (unsolvable); best effort
+            placed = (0, 0, 0, 0)
+        j, oi, x, y = placed
+        entry = max(int(bd["release_time"]), cursor)
+        exit_t = entry + max(int(bd["processing_time"]), 1)
+        cursor = exit_t
+        assignments[bid] = {"block_id": bid, "bay_id": j, "x": x, "y": y,
+                            "orient_idx": oi, "entry": entry, "exit": exit_t}
+    return {"operations": _build_operations(assignments)}
+
+
+# ---------------------------------------------------------------------------
+# Main entry point
+# ---------------------------------------------------------------------------
+
+def _tail_phases(prob_info: dict, bays: list[Bay],
+                 blocks_data: list[dict], bay_weights: list[float],
+                 w1: float, w2: float, w3: float,
+                 best_sol: dict, best_obj: float, best_box: list,
+                 baseline_cost: float, final_deadline: float,
+                 cpsat_reserve: float) -> tuple[dict, float]:
+    """Phase 4 (cross-bay rebalance) then Phase 5 (CP-SAT within-bay Z1 repair) -- the two
+    are COMPLEMENTARY, so Phase 4 runs FIRST (replacing it with CP-SAT regressed prob_38).
+
+    Gating: CP-SAT runs only on tardiness-dominated incumbents (w1*Z1 > 0.5*obj) -- on
+    Z2/Z3-dominated ones (e.g. P1/P2) there are no tardy bays to fix, so Phase 4 keeps the
+    FULL budget there (== v8). On a tardiness-dominated instance, Phase 4 stops cpsat_reserve
+    early so CP-SAT gets GUARANTEED time (else Phase 4 would fill the tail and CP-SAT would
+    no-op). The engine always kept its full budget upstream, so engine-productive instances
+    (no plateau, no tail) leave nothing to reserve and stay == v8 -- this is what avoids the
+    v11 regression (which reserved from the engine and starved P3/P5)."""
+    rb = check_feasibility(prob_info, best_sol)
+    dominated = (_CPSAT and cpsat_repair is not None and rb["feasible"]
+                 and rb["obj1"] > 0 and w1 * rb["obj1"] > 0.5 * best_obj)
+    p4_deadline = (final_deadline - cpsat_reserve) if dominated else final_deadline
+    best_sol, best_obj = _phase_restarts(
+        prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+        best_sol, best_obj, best_box, baseline_cost, p4_deadline)
+    if dominated:
+        best_sol, best_obj = _phase_cpsat(
+            prob_info, best_sol, best_obj, best_box, final_deadline)
+    return best_sol, best_obj
+
+
+def _phase_cpsat(prob_info: dict, best_sol: dict, best_obj: float,
+                 best_box: list, deadline: float) -> tuple[dict, float]:
+    """Phase 5: CP-SAT window repair. Re-optimizes contended windows of the tardiest
+    bays with an exact CP-SAT model and adopts the result only if the full check confirms
+    it is feasible AND strictly better. No-op when disabled, ortools is absent, or no
+    repair improves -- so it can never regress below the incoming best."""
+    if not _CPSAT or cpsat_repair is None or (deadline - time.monotonic()) < 5.0:
+        return best_sol, best_obj
+    assignments, _, _, _ = _parse_solution(prob_info, best_sol)
+    try:
+        n = cpsat_repair.repair(prob_info, assignments, deadline,
+                                win=_CPSAT_WIN, cands=_CPSAT_CANDS, cpsat_t=_CPSAT_T)
+    except Exception as e:
+        print(f"[Alg] CP-SAT repair error ({e}) -- keeping prior best.")
+        return best_sol, best_obj
+    if n <= 0:
+        return best_sol, best_obj
+    cand_sol = {"operations": _build_operations(assignments)}
+    rc = check_feasibility(prob_info, cand_sol)
+    if rc["feasible"] and rc["objective"] < best_obj - 1e-6:
+        best_sol, best_obj = cand_sol, rc["objective"]
+        best_box[0] = best_sol
+        print(f"[Alg] CP-SAT repair accepted: {n} repairs  obj={best_obj:.2f}  "
+              f"(Z1={rc['obj1']:.1f} Z2={rc['obj2']:.1f} Z3={rc['obj3']:.1f})")
+    else:
+        print("[Alg] CP-SAT repair rejected (no full-check improvement).")
+    return best_sol, best_obj
+
+
+def algorithm(prob_info: dict, timelimit: float) -> dict:
+    t_start = time.monotonic()
+
+    # ---- Ultimate safety net: an instant feasible solution, always returnable.
+    # best_box[0] always holds the best FEASIBLE solution found so far.
+    try:
+        fallback = _trivial_feasible(prob_info)
+    except Exception:
+        fallback = {"operations": {}}
+    best_box: list[dict] = [fallback]
+
+    # ---- Hard wall-clock alarm: guarantees we never exceed the time limit,
+    # even if baseline's un-guarded Phase-1 placement runs long. Fires strictly
+    # AFTER the engine's own deadline (timelimit-2), so it only catches true
+    # overruns. SIGALRM is Unix + main-thread only; degrade gracefully if absent.
+    armed = False
+    old_handler = None
+    try:
+        old_handler = signal.signal(signal.SIGALRM, _alarm_handler)
+        alarm_delay = timelimit - 1.0 - (time.monotonic() - t_start)
+        signal.setitimer(signal.ITIMER_REAL, max(alarm_delay, 0.1))
+        armed = True
+    except (ValueError, OSError, AttributeError):
+        armed = False  # not main thread / unsupported -> rely on internal deadlines
+
+    try:
+        _algorithm_inner(prob_info, timelimit, t_start, best_box)
+    except _Timeout:
+        print("[Alg] Hard deadline hit -- returning best feasible found.")
+    except Exception as e:
+        print(f"[Alg] EXCEPTION: {e} -- returning best feasible found.")
+    finally:
+        if armed:
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, old_handler)
+            except Exception:
+                pass
+
+    return best_box[0]
+
+
+def _phase1_base(prob_info: dict, timelimit: float, t_start: float,
+                 greedy_budget: float, construct_deadline: float) -> dict:
+    """Phase-1 base: run the capped baseline; if it can't finish within _BASELINE_CAP of
+    the budget, abort and fall back to the instant trivial-feasible base so the engine
+    (the real optimizer) gets the freed time. At ample budgets the cap is many seconds, so
+    a fast (server) baseline finishes within it and is kept -- no regression there."""
+    baseline_hard = t_start + _BASELINE_CAP * timelimit
+    print(f"[Alg] Phase 1: baseline greedy (budget={greedy_budget:.1f}s, "
+          f"cap={_BASELINE_CAP * timelimit:.1f}s) ...")
+    sol = _run_baseline(prob_info, greedy_budget, construct_deadline, baseline_hard)
+    if sol is None:
+        print(f"[Alg] Baseline overran the {_BASELINE_CAP * timelimit:.1f}s cap -- "
+              f"trivial base, engine gets the rest.")
+        sol = _trivial_feasible(prob_info)
+    return sol
+
+
+def _algorithm_inner(prob_info: dict, timelimit: float, t_start: float,
+                     best_box: list) -> dict:
+    w1 = prob_info["weights"]["w1"]
+    w2 = prob_info["weights"]["w2"]
+    w3 = prob_info["weights"]["w3"]
+
+    blocks_data = prob_info["blocks"]
+    bays_data   = prob_info["bays"]
+    bays        = [Bay.from_dict(d, i) for i, d in enumerate(bays_data)]
+    bay_weights = _bay_weights(bays_data)
+    final_deadline = t_start + timelimit - 2.0
+    # The ENGINE, greedy and construction always keep the full v8 budget -- this is what
+    # avoids the v11 regression, which reserved from the engine and starved P3/P5. The CP-SAT
+    # reserve (carved from PHASE 4, and only on tardiness-dominated instances, in _tail_phases)
+    # gives CP-SAT guaranteed time without touching the engine. Engine-productive instances
+    # (no plateau) leave no tail and stay == v8; P1/P2 are gated out and keep Phase 4 full.
+    cpsat_reserve = _CPSAT_FRAC * timelimit if (_CPSAT and cpsat_repair is not None) else 0.0
+    engine_deadline = final_deadline
+
+    # -----------------------------------------------------------------------
+    # Phase 1: Baseline greedy, capped at 60% of the budget.
+    # Baseline returns early when it converges (so fast instances are unaffected),
+    # but otherwise its repair loop runs to ~98% of whatever budget it gets,
+    # starving the engine. Capping at 60% reserves ~40% for the engine. With the
+    # current fast engine (zero-contribution skip + reinsertion<->make-room
+    # alternation), a capped baseline is STRICTLY better than full across a clean
+    # A/B (prob_9 @180s: 1.03M full -> 151k capped; prob_11 @180s: 605k -> 420k;
+    # prob_11 @120s: 2.09M -> 1.96M). The engine recovers from the weaker base and
+    # exploits the freed time. Short-budget overruns on huge instances are caught
+    # by the hard alarm; feasibility by the targeted repair / trivial fallback.
+    # -----------------------------------------------------------------------
+    t_greedy_start = time.monotonic()
+    greedy_budget  = 0.60 * timelimit - (t_greedy_start - t_start)
+    # Construction runs uncapped until _ENTRY_RESERVE seconds before the hard
+    # deadline, then caps entry times so even a 250-block build finishes in time
+    # with room left for repair + engine. Ample budgets clear construction before
+    # this and stay uncapped (no regression); only too-short budgets ever cap.
+    construct_deadline = t_start + timelimit - _ENTRY_RESERVE
+    sol = _phase1_base(prob_info, timelimit, t_start, greedy_budget, construct_deadline)
+    r   = check_feasibility(prob_info, sol)
+
+    if not r["feasible"]:
+        # Targeted repair: baseline can leave a few blocks out-of-bounds or
+        # crane-blocked (e.g. dense prob_20). Our _try_place_block guarantees
+        # in-bounds + crane-checked placement, so re-placing the violating
+        # blocks iteratively reaches feasibility fast (seconds), where the
+        # baseline's own repair could not. This rescues -1 (infeasible) scores.
+        print(f"[Alg] Baseline infeasible (stage={r['stage']}, "
+              f"{len(r['violations'])} violations); running targeted repair ...")
+        repair_deadline = t_start + timelimit - 2.0
+        try:
+            assignments, bay_placed, bay_schedule, bay_loads = _parse_solution(
+                prob_info, sol)
+            if _repair_to_feasible(prob_info, bays, blocks_data, bay_weights,
+                                   w1, w2, w3, assignments, bay_placed,
+                                   bay_schedule, bay_loads, repair_deadline):
+                sol = {"operations": _build_operations(assignments)}
+                r = check_feasibility(prob_info, sol)
+                print(f"[Alg] Targeted repair succeeded: feasible, obj={r['objective']:.2f}")
+        except Exception as e:
+            print(f"[Alg] Targeted repair error: {e}")
+
+    if not r["feasible"]:
+        # Last resort: baseline's own simple-repair mode if time remains.
+        remain = timelimit - (time.monotonic() - t_start)
+        if remain > 0.5 * timelimit:
+            print(f"[Alg] Still infeasible; trying baseline simple repair (remain={remain:.1f}s) ...")
+            sol2 = bg.greedyalgorithm(prob_info, max(remain - 2.0, 2.0),
+                                       repair_mode="simple")
+            r2 = check_feasibility(prob_info, sol2)
+            if r2["feasible"]:
+                sol, r = sol2, r2
+
+    if not r["feasible"]:
+        # Keep the trivial feasible fallback already in best_box (better than an
+        # infeasible solution). Nothing more we can do here.
+        print("[Alg] Could not reach feasibility -- keeping trivial fallback.")
+        return best_box[0]
+
+    best_sol = sol
+    best_box[0] = best_sol  # feasible milestone: safe to return on timeout
+    best_obj = r["objective"]
+    baseline_cost = time.monotonic() - t_greedy_start
+    print(f"[Alg] Baseline: obj={best_obj:.2f}  "
+          f"(Z1={r['obj1']:.1f} Z2={r['obj2']:.1f} Z3={r['obj3']:.1f})  "
+          f"elapsed={time.monotonic()-t_start:.1f}s")
+
+    # -----------------------------------------------------------------------
+    # Phase 1.5: Gurobi conflict-minimizing bay assignment (if available + time).
+    # Spreads crane-contention across bays before the engine runs, giving it a
+    # structurally better starting point. Budget capped at OGC_GUROBI_T seconds
+    # (default 10), leaving enough for the engine to exploit the new assignment.
+    # -----------------------------------------------------------------------
+    # When the CP-SAT repair phase is on, reserve a slice of the budget for it by
+    # bringing the engine/Phase-4 deadline in; otherwise the engine uses the full budget
+    # (shipped v8 behavior). The final full check still runs after CP-SAT.
+    best_sol, best_obj = _phase_gurobi(
+        prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+        best_sol, best_obj, best_box, engine_deadline)
+
+    # -----------------------------------------------------------------------
+    # Phase 2: Incremental-checked reinsertion engine (the main improvement loop)
+    # Runs until 2s before timelimit to leave room for the final full check.
+    # -----------------------------------------------------------------------
+    t_rem = engine_deadline - time.monotonic()
+    if t_rem < 3.0:
+        print(f"[Alg] No time for engine ({t_rem:.1f}s) -- returning baseline.")
+        return best_sol
+
+    print(f"[Alg] Phase 2: reinsertion engine ({t_rem:.1f}s budget) ...")
+    assignments, bay_placed, bay_schedule, bay_loads = _parse_solution(
+        prob_info, best_sol)
+    cand_sol, cand_obj = _reinsertion_engine(
+        prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+        assignments, bay_placed, bay_schedule, bay_loads,
+        best_obj, engine_deadline)
+
+    # -----------------------------------------------------------------------
+    # Phase 3: Full feasibility gate — adopt engine result only if better
+    # -----------------------------------------------------------------------
+    rc = check_feasibility(prob_info, cand_sol)
+    if rc["feasible"] and rc["objective"] < best_obj - 1e-6:
+        best_sol = cand_sol
+        best_obj = rc["objective"]
+        best_box[0] = best_sol  # feasible improvement: update returnable best
+        print(f"[Alg] Engine accepted: obj={best_obj:.2f}  "
+              f"(Z1={rc['obj1']:.1f} Z2={rc['obj2']:.1f} Z3={rc['obj3']:.1f})")
+    else:
+        status = "infeasible" if not rc["feasible"] else f"no improvement ({rc['objective']:.2f})"
+        print(f"[Alg] Engine rejected ({status}) -- keeping baseline.")
+
+    # -----------------------------------------------------------------------
+    # Phase 4 (restarts) then Phase 5 (CP-SAT window repair). See _tail_phases: on
+    # tardiness-dominated incumbents Phase 4 stops cpsat_reserve early to guarantee CP-SAT
+    # time; otherwise (P1/P2-type) Phase 4 keeps the full budget == v8. Engine kept full
+    # budget upstream, so P3/P5-type engine-productive instances stay == v8.
+    # -----------------------------------------------------------------------
+    best_sol, best_obj = _tail_phases(
+        prob_info, bays, blocks_data, bay_weights, w1, w2, w3,
+        best_sol, best_obj, best_box, baseline_cost, final_deadline, cpsat_reserve)
+
+    elapsed = time.monotonic() - t_start
+    print(f"[Alg] Done  obj={best_obj:.2f}  elapsed={elapsed:.2f}s")
+    return best_sol

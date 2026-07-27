@@ -1,0 +1,6 @@
+pass 1 [B6/F8/C2/P2/L6/R1] raw=39,641,080 polished=38,388,173 pass_time=46.1s best=38,388,173 [B6/F8/C2/P2/L6/R1] elapsed=46.1s
+pass 2 [B8/F10/C2/P2/L10/R0] raw=36,952,404 polished=36,617,606 pass_time=94.5s best=36,617,606 [B8/F10/C2/P2/L10/R0] elapsed=140.6s
+pass 3 [B8/F10/C2/P2/L8/R1] raw=37,096,636 polished=36,363,321 pass_time=83.9s best=36,363,321 [B8/F10/C2/P2/L8/R1] elapsed=224.5s
+[Alg] Deep make-room: 1 bundle move(s) accepted
+SETTLE 36,363,321 -> 35,296,312 elapsed=288.0s
+FINAL feasible=True objective=35,296,312 Z1=2,524 Z2=310 Z3=4,108 elapsed=288.0s output=dev/access_graph_beam_prob27_portfolio_v3.json

@@ -1,0 +1,10 @@
+# instance=prob_34 blocks=200 bays=4 weights={'w1': 3333, 'w2': 7, 'w3': 533}
+# crit_weights={'slack': 3.0, 'geom': 1.0, 'crane': 1.0, 'work': 0.5, 'pref': 0.5} tie=latest pos_cap=12
+frac=0.00 tie=latest   obj=    22,472,800 Z1=   6252 Z2=   3375 Z3=   3023 | resv=  0 ontime=100.0% placed=200/200 47.75s
+# wrote best (frac=0.00, obj=22,472,800) -> fwdseed_prob_34.json
+raw       obj=    22,472,800 Z1=   6252 Z2=   3375 Z3=   3023
+[Alg] Deep make-room: 4 bundle move(s) accepted
+[Alg] Deep make-room: 2 bundle move(s) accepted
+settled   obj=     2,172,029 Z1=    423 Z2=   1520 Z3=   1410  (70.4s)
+best=2,172,029  vs v102 4,438,944 -> -51.07%
+wrote best -> fwdseed_prob_34_settled.json

@@ -1,0 +1,171 @@
+[Greedy] Instance : prob_30
+[Greedy] Bays     : 2  |  Blocks : 150  |  Timelimit : 120.6s
+[Greedy] Weights  : w1=13333  w2=4  w3=200
+[Greedy] --------------------------------------------------------
+[Greedy]   bay[0]  72x23
+[Greedy]   bay[1]  168x26
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 1 : EDD greedy placement ...
+[Greedy]     15/150  block7    -> bay1 (147,7) oi=0  t=[6,15)  loads=[b0=382 b1=508]  fallback=0  0.1s
+[Greedy]     30/150  block32   -> bay1 (27,8) oi=4  t=[12,19)  loads=[b0=1004 b1=1116]  fallback=0  0.2s
+[Greedy]     45/150  block92   -> bay0 (31,20) oi=2  t=[13,24)  loads=[b0=1222 b1=3488]  fallback=0  0.4s
+[Greedy]     60/150  block31   -> bay0 (15,1) oi=0  t=[24,39)  loads=[b0=1683 b1=4479]  fallback=0  0.7s
+[Greedy]     75/150  block29   -> bay1 (101,13) oi=0  t=[26,39)  loads=[b0=1990 b1=5382]  fallback=0  1.0s
+[Greedy]     90/150  block126  -> bay0 (0,0) oi=6  t=[29,38)  loads=[b0=2465 b1=7218]  fallback=0  1.3s
+[Greedy]    105/150  block62   -> bay1 (101,13) oi=2  t=[39,54)  loads=[b0=2825 b1=8578]  fallback=0  1.5s
+[Greedy]    120/150  block87   -> bay0 (0,0) oi=4  t=[39,48)  loads=[b0=2971 b1=9244]  fallback=0  1.9s
+[Greedy]    135/150  block8    -> bay1 (0,6) oi=5  t=[54,64)  loads=[b0=3597 b1=10992]  fallback=0  2.1s
+[Greedy]    150/150  block88   -> bay1 (143,8) oi=4  t=[53,68)  loads=[b0=4742 b1=12768]  fallback=0  2.5s
+[Greedy] Phase 1 done  |  placed=150  bay0=4742  bay1=12768  elapsed=2.55s
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 2 : repair  mode=greedy
+[Greedy] Repair pass 1: 12 violation(s)  stage=3  elapsed=2.6s
+[Greedy]   repair   1/11  block106  [time]  bay1 (110,7)  N/A -> [24,36)  elapsed=2.6s
+[Greedy]   repair   2/11  block79   [time]  bay1 (25,0)  N/A -> [9,17)  elapsed=2.8s
+[Greedy]   repair   3/11  block139  [time]  bay1 (114,18)  N/A -> [16,26)  elapsed=2.9s
+[Greedy]   repair   4/11  block58   [time]  bay1 (132,7)  N/A -> [62,74)  elapsed=2.9s
+[Greedy]   repair   5/11  block149  [time]  bay0 (45,22)  N/A -> [61,74)  elapsed=3.0s
+[Greedy]   repair   6/11  block31   [time]  bay1 (37,23)  N/A -> [63,78)  elapsed=3.0s
+[Greedy]   repair   7/11  block102  [time]  bay1 (43,16)  N/A -> [32,43)  elapsed=3.1s
+[Greedy]   repair   8/11  block99   [time]  bay1 (71,0)  N/A -> [43,58)  elapsed=3.1s
+[Greedy]   repair   9/11  block0    [time]  bay1 (16,18)  N/A -> [64,76)  elapsed=3.2s
+[Greedy]   repair  10/11  block57   [time]  bay1 (132,0)  N/A -> [36,46)  elapsed=3.2s
+[Greedy]   repair  11/11  block19   [time]  bay1 (130,8)  N/A -> [66,81)  elapsed=3.2s
+[Greedy] Repair pass 2: 9 violation(s)  stage=5  elapsed=3.3s
+[Greedy]   repair   1/5  block106  [forced]  bay0 (10,0)  N/A -> [74,86)  elapsed=3.3s
+[Greedy]   repair   2/5  block75   [time]  bay1 (37,3)  N/A -> [19,27)  elapsed=3.4s
+[Greedy]   repair   3/5  block70   [time]  bay1 (86,10)  N/A -> [41,54)  elapsed=3.4s
+[Greedy]   repair   4/5  block71   [time]  bay1 (74,17)  N/A -> [54,67)  elapsed=3.5s
+[Greedy]   repair   5/5  block28   [time]  bay1 (90,8)  N/A -> [67,79)  elapsed=3.5s
+[Greedy] Repair pass 3: 2 violation(s)  stage=3  elapsed=3.5s
+[Greedy]   repair   1/2  block99   [forced]  bay0 (0,1)  N/A -> [86,101)  elapsed=3.5s
+[Greedy]   repair   2/2  block137  [time]  bay1 (60,6)  N/A -> [45,57)  elapsed=3.6s
+[Greedy] Repair pass 4: 7 violation(s)  stage=5  elapsed=3.6s
+[Greedy]   repair   1/4  block75   [forced]  bay1 (0,3)  N/A -> [81,89)  elapsed=3.6s
+[Greedy]   repair   2/4  block70   [forced]  bay1 (10,11)  N/A -> [89,102)  elapsed=3.6s
+[Greedy]   repair   3/4  block71   [forced]  bay1 (1,4)  N/A -> [102,115)  elapsed=3.6s
+[Greedy]   repair   4/4  block28   [forced]  bay1 (2,0)  N/A -> [115,127)  elapsed=3.6s
+[Greedy] Repair done  |  feasible  obj=14055067  forced=6  elapsed=3.7s
+[Greedy] --------------------------------------------------------
+[Greedy] Done  |  assigned=150/150  elapsed=3.73s
+[Greedy] Objective : 14055067  (obj1=1035.0  obj2=53.0  obj3=1276.0)
+macro   3/150  beam= 1 partial=235 elapsed=0.0s
+macro   6/150  beam= 1 partial=878 elapsed=0.0s
+macro   9/150  beam= 1 partial=1,662 elapsed=0.0s
+macro  12/150  beam= 1 partial=1,837 elapsed=0.0s
+macro  15/150  beam= 1 partial=3,054 elapsed=0.0s
+macro  18/150  beam= 1 partial=17,054 elapsed=0.0s
+macro  21/150  beam= 1 partial=16,857 elapsed=0.0s
+macro  24/150  beam= 1 partial=19,072 elapsed=0.0s
+macro  27/150  beam= 1 partial=19,391 elapsed=0.1s
+macro  30/150  beam= 1 partial=113,924 elapsed=0.1s
+macro  33/150  beam= 1 partial=113,982 elapsed=0.1s
+macro  36/150  beam= 1 partial=117,000 elapsed=0.1s
+macro  39/150  beam= 1 partial=119,251 elapsed=0.1s
+macro  42/150  beam= 1 partial=224,941 elapsed=0.1s
+macro  45/150  beam= 1 partial=251,926 elapsed=0.1s
+macro  48/150  beam= 1 partial=356,870 elapsed=0.1s
+macro  51/150  beam= 1 partial=465,096 elapsed=0.2s
+macro  54/150  beam= 1 partial=465,653 elapsed=0.2s
+macro  57/150  beam= 1 partial=492,455 elapsed=0.2s
+macro  60/150  beam= 1 partial=731,243 elapsed=0.2s
+macro  63/150  beam= 1 partial=917,362 elapsed=0.2s
+macro  66/150  beam= 1 partial=1,069,308 elapsed=0.2s
+macro  69/150  beam= 1 partial=1,270,067 elapsed=0.2s
+macro  72/150  beam= 1 partial=1,610,171 elapsed=0.3s
+macro  75/150  beam= 1 partial=1,794,295 elapsed=0.3s
+macro  78/150  beam= 1 partial=1,929,255 elapsed=0.3s
+macro  81/150  beam= 1 partial=2,148,329 elapsed=0.3s
+macro  84/150  beam= 1 partial=2,334,749 elapsed=0.3s
+macro  87/150  beam= 1 partial=2,562,559 elapsed=0.4s
+macro  90/150  beam= 1 partial=2,907,621 elapsed=0.4s
+macro  93/150  beam= 1 partial=3,239,297 elapsed=0.4s
+macro  96/150  beam= 1 partial=3,400,586 elapsed=0.4s
+macro  99/150  beam= 1 partial=3,519,877 elapsed=0.4s
+macro 102/150  beam= 1 partial=3,626,229 elapsed=0.4s
+macro 105/150  beam= 1 partial=4,078,548 elapsed=0.4s
+macro 108/150  beam= 1 partial=4,118,554 elapsed=0.5s
+macro 111/150  beam= 1 partial=4,476,069 elapsed=0.5s
+macro 114/150  beam= 1 partial=4,972,262 elapsed=0.5s
+macro 117/150  beam= 1 partial=5,131,976 elapsed=0.5s
+macro 120/150  beam= 1 partial=5,377,264 elapsed=0.5s
+macro 123/150  beam= 1 partial=5,856,636 elapsed=0.5s
+macro 126/150  beam= 1 partial=6,067,181 elapsed=0.6s
+macro 129/150  beam= 1 partial=6,252,099 elapsed=0.6s
+macro 132/150  beam= 1 partial=6,455,192 elapsed=0.6s
+macro 135/150  beam= 1 partial=6,654,263 elapsed=0.6s
+macro 138/150  beam= 1 partial=6,953,028 elapsed=0.6s
+macro 141/150  beam= 1 partial=7,423,834 elapsed=0.6s
+macro 144/150  beam= 1 partial=7,707,350 elapsed=0.7s
+macro 147/150  beam= 1 partial=8,012,467 elapsed=0.7s
+macro 150/150  beam= 1 partial=8,393,247 elapsed=0.7s
+[Race] cheap gate: probe/baseline=0.597 -> access arm runs.
+macro   3/150  beam= 6 partial=235 elapsed=0.0s
+macro   6/150  beam= 6 partial=146 elapsed=0.3s
+macro   9/150  beam= 6 partial=1,175 elapsed=0.6s
+macro  12/150  beam= 6 partial=1,837 elapsed=0.9s
+macro  15/150  beam= 6 partial=1,803 elapsed=1.4s
+macro  18/150  beam= 6 partial=2,770 elapsed=1.9s
+macro  21/150  beam= 6 partial=4,729 elapsed=2.4s
+macro  24/150  beam= 6 partial=17,333 elapsed=2.9s
+macro  27/150  beam= 6 partial=19,391 elapsed=3.5s
+macro  30/150  beam= 6 partial=20,593 elapsed=4.1s
+macro  33/150  beam= 6 partial=24,072 elapsed=4.8s
+macro  36/150  beam= 6 partial=23,540 elapsed=5.5s
+macro  39/150  beam= 6 partial=25,636 elapsed=6.1s
+macro  42/150  beam= 6 partial=51,880 elapsed=6.8s
+macro  45/150  beam= 6 partial=120,564 elapsed=7.6s
+macro  48/150  beam= 6 partial=174,234 elapsed=8.3s
+macro  51/150  beam= 6 partial=223,886 elapsed=9.1s
+macro  54/150  beam= 6 partial=224,448 elapsed=9.9s
+macro  57/150  beam= 6 partial=224,267 elapsed=10.8s
+macro  60/150  beam= 6 partial=476,758 elapsed=11.8s
+macro  63/150  beam= 6 partial=628,505 elapsed=12.7s
+macro  66/150  beam= 6 partial=708,448 elapsed=13.5s
+macro  69/150  beam= 6 partial=779,610 elapsed=14.3s
+macro  72/150  beam= 6 partial=1,046,425 elapsed=15.1s
+macro  75/150  beam= 6 partial=1,215,602 elapsed=16.1s
+macro  78/150  beam= 6 partial=1,256,001 elapsed=17.1s
+macro  81/150  beam= 6 partial=1,317,197 elapsed=18.1s
+macro  84/150  beam= 6 partial=1,492,790 elapsed=19.1s
+macro  87/150  beam= 6 partial=1,711,160 elapsed=20.1s
+macro  90/150  beam= 6 partial=1,897,854 elapsed=21.0s
+macro  93/150  beam= 6 partial=2,287,037 elapsed=21.9s
+macro  96/150  beam= 6 partial=2,295,190 elapsed=22.8s
+macro  99/150  beam= 6 partial=2,321,294 elapsed=23.8s
+macro 102/150  beam= 6 partial=2,461,107 elapsed=24.8s
+macro 105/150  beam= 6 partial=2,700,721 elapsed=25.7s
+macro 108/150  beam= 6 partial=2,847,397 elapsed=26.8s
+macro 111/150  beam= 6 partial=3,126,661 elapsed=27.8s
+macro 114/150  beam= 6 partial=3,372,982 elapsed=28.9s
+macro 117/150  beam= 6 partial=3,444,763 elapsed=29.9s
+macro 120/150  beam= 6 partial=3,652,826 elapsed=30.8s
+macro 123/150  beam= 6 partial=3,978,583 elapsed=31.8s
+macro 126/150  beam= 6 partial=4,044,109 elapsed=32.8s
+macro 129/150  beam= 6 partial=4,254,688 elapsed=33.9s
+macro 132/150  beam= 6 partial=4,350,462 elapsed=34.9s
+macro 135/150  beam= 6 partial=4,523,464 elapsed=36.0s
+macro 138/150  beam= 6 partial=4,838,489 elapsed=37.1s
+macro 141/150  beam= 6 partial=5,137,788 elapsed=38.4s
+macro 144/150  beam= 6 partial=5,327,103 elapsed=39.6s
+macro 147/150  beam= 6 partial=5,671,781 elapsed=40.5s
+macro 150/150  beam= 6 partial=6,526,571 elapsed=41.0s
+[Alg] Deep make-room: 1 bundle move(s) accepted
+[Alg] Phase 1: reusing precomputed feasible baseline.
+[Alg] Baseline: obj=14055067.00  (Z1=1035.0 Z2=53.0 Z3=1276.0)  elapsed=0.1s
+[Alg] Phase 1.5: Gurobi bay assignment (10s) ...
+[Alg] Gurobi failed (Model too large for size-limited license; visit https://gurobi.com/unrestricted for more information) -- skipping.
+[Alg] Phase 2: reinsertion engine (208.2s budget) ...
+[Alg] Engine accepted: obj=9577552.00  (Z1=696.0 Z2=846.0 Z3=1472.0)
+[Alg] Phase 4: restarts (136.1s budget) ...
+[Alg] Restart improved: obj=8982383.00
+[Alg] Restart improved: obj=8971278.00
+[Alg] Restart improved: obj=8712494.00
+[Alg] CP re-timing accepted: 2 bay(s)  obj=8392502.00  (Z1=602.0 Z2=1109.0 Z3=1808.0)
+[Alg] Phase 7: cross-bay relocate (53.9s) ...
+[Alg] Deep make-room: 1 bundle move(s) accepted
+[Alg] Deep make-room: 1 bundle move(s) accepted
+[Alg] Deep make-room: 2 bundle move(s) accepted
+[Alg] Cross-bay relocate accepted: 6 moves  obj=8130300.00  (Z1=584.0 Z2=1257.0 Z3=1694.0)
+[Alg] Final deep ejection accepted: 5 sweep(s)  obj=7788162.00  (Z1=562.0 Z2=254.0 Z3=1470.0)
+[Alg] Done  obj=7788162.00  elapsed=194.94s

@@ -1,0 +1,9 @@
+prob_38   Z1=6160 probed=10 static=10 CONVERTED=0 best_obj_delta=0
+prob_27   Z1=3410 probed=10 static=10 CONVERTED=0 best_obj_delta=0
+prob_31   Z1=1217 probed=10 static=10 CONVERTED=0 best_obj_delta=0
+prob_40   Z1=6751 probed=10 static=9 CONVERTED=0 best_obj_delta=0
+prob_21   Z1=372 probed=10 static=10 CONVERTED=0 best_obj_delta=0
+
+TOTAL: static 49/50; FULL-FEASIBLE CONVERSIONS 0/50 (each conversion = a strictly-better solution the converged engine missed)
+
+STAGE DIAGNOSTIC (prob_21, prob_31): all 20/20 failures are Stage 2 = crane ENTRY.

@@ -1,0 +1,69 @@
+{
+  "prob_1": {
+    "feasible": true,
+    "final": {
+      "objective": 28629.0,
+      "obj1": 0.0,
+      "obj2": 547,
+      "obj3": 124.0
+    },
+    "total_elapsed": 38.553068291003,
+    "construct_elapsed": 38.51944757000092
+  },
+  "prob_2": {
+    "feasible": true,
+    "final": {
+      "objective": 17140.0,
+      "obj1": 0.0,
+      "obj2": 214,
+      "obj3": 100.0
+    },
+    "total_elapsed": 9.412757195001177,
+    "construct_elapsed": 9.389428057998884
+  },
+  "prob_3": {
+    "feasible": true,
+    "final": {
+      "objective": 73330.0,
+      "obj1": 0.0,
+      "obj2": 2308,
+      "obj3": 335.0
+    },
+    "total_elapsed": 38.90006525399804,
+    "construct_elapsed": 38.87850696199894
+  },
+  "prob_4": {
+    "feasible": true,
+    "final": {
+      "objective": 78838.0,
+      "obj1": 0.0,
+      "obj2": 634,
+      "obj3": 372.0
+    },
+    "total_elapsed": 29.98367761699774,
+    "construct_elapsed": 29.930639091999183
+  },
+  "prob_21": {
+    "feasible": false,
+    "elapsed": 40.35598249100076
+  },
+  "prob_23": {
+    "feasible": false,
+    "elapsed": 40.85940407199814
+  },
+  "prob_24": {
+    "feasible": false,
+    "elapsed": 40.53576057600003
+  },
+  "prob_25": {
+    "feasible": true,
+    "final": {
+      "objective": 364213.0,
+      "obj1": 487.0,
+      "obj2": 504,
+      "obj3": 1944.0
+    },
+    "total_elapsed": 76.43724703799671,
+    "construct_elapsed": 41.75630777599872
+  }
+}

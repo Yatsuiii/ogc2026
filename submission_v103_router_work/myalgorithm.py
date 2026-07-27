@@ -1,0 +1,194 @@
+"""Submission entry: an anytime two-basin portfolio over the from-empty access-graph
+constructor and the v95 core local-search engine, returning a global keep-best.
+
+The two arms reach genuinely different basins and neither dominates.  The access-graph
+constructor wins large on the space-constrained / packing-bound class (prob_26: 12.95M vs
+the core's 15.36M; similarly 23/24/30/32/35) while the core engine wins on the
+crane/schedule-bound class (prob_38: 54.45M vs the access arm's 59.3M; similarly 31/33).
+So v99 runs both and keeps the better checker-feasible result per instance.
+
+Allocation is deliberately asymmetric and measurement-calibrated, not an even split:
+  * The access basin is reached by a bounded rung-0 + immediate settle (~80s on prob_26 --
+    the v97 portfolio's progressive-widening middle rungs are wasted on this class, costing
+    it 186s), so the access arm is handed only that bounded window.
+  * The core engine -- which needs depth and is the majority winner -- gets the entire
+    remaining budget as ONE clean run; fragmenting it (restarts / reserves) measurably
+    hurts the many core-win instances (they are budget-sensitive and path-dependent).
+
+Per-instance re-allocation was considered and rejected: no cheap structural feature
+(size, weights, packing density, time-pressure) separates access wins from losses --
+prob_35 (access win) and prob_33 (access loss) are both 200-block / 3-bay -- so the only
+reliable router is to run both arms and keep-best, which is exactly what this does.  There
+are no instance-id gates.  keep-best against the authoritative checker gates every step, so
+no arm can regress the result below the trivial feasible incumbent banked up front.
+"""
+
+from __future__ import annotations
+
+import os
+import signal
+import time
+
+import _access_graph as access
+import _v95_core as core
+from utils import check_feasibility
+
+
+class _Deadline(Exception):
+    pass
+
+
+def _alarm(_signum, _frame) -> None:
+    raise _Deadline
+
+
+def _arm(delay: float):
+    """Arm a SIGALRM backstop for the access arm, which relies only on wall-clock
+    deadlines.  The core engine arms and restores its own SIGALRM, so ours is always
+    disarmed before calling it.  Returns (armed, previous_handler)."""
+    try:
+        old = signal.signal(signal.SIGALRM, _alarm)
+        signal.setitimer(signal.ITIMER_REAL, max(0.1, delay))
+        return True, old
+    except (ValueError, OSError, AttributeError):
+        return False, None
+
+
+def _disarm(armed: bool, old) -> None:
+    if not armed:
+        return
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _objective(prob_info: dict, solution: dict):
+    """Authoritative feasible objective, or None if infeasible / uncheckable."""
+    try:
+        rc = check_feasibility(prob_info, solution)
+    except Exception:  # noqa: BLE001
+        return None
+    return rc["objective"] if rc.get("feasible") else None
+
+
+def _keep(prob_info: dict, best, best_obj, candidate):
+    """Global keep-best against the authoritative checker."""
+    obj = _objective(prob_info, candidate)
+    if obj is None:
+        return best, best_obj
+    if best_obj is None or obj < best_obj:
+        return candidate, obj
+    return best, best_obj
+
+
+def algorithm(prob_info: dict, timelimit: float) -> dict:
+    started = time.monotonic()
+    deadline = started + timelimit
+
+    # Env-tunable split (defaults calibrated for the 300s budget: access ~95s, core ~200s).
+    access_frac = float(os.environ.get("OGC_RACE_ACCESS_FRAC", "0.33"))
+    access_cap = float(os.environ.get("OGC_RACE_ACCESS_CAP", "105"))
+    access_min = float(os.environ.get("OGC_RACE_ACCESS_MIN", "45"))
+    core_skip_ratio = float(os.environ.get("OGC_RACE_CORE_SKIP_RATIO", "0.75"))
+    dynamic_router = (os.environ.get("OGC_RACE_DYNAMIC", "1") == "1"
+                      and timelimit >= 120.0)
+    access_budget = max(access_min, min(access_frac * timelimit, access_cap))
+    access_budget = min(access_budget, timelimit - 5.0)
+
+    # 1. Bank a feasible incumbent so we can never return infeasible.
+    try:
+        best = core._trivial_feasible(prob_info)
+    except Exception:  # noqa: BLE001
+        best = {"operations": {}}
+    best_obj = _objective(prob_info, best)
+
+    baseline_sol = None
+    baseline_obj = None
+    baseline_cost = None
+    core._blk_memo.clear()
+    core._base_packs.clear()
+    core._order_keys.clear()
+    access._reset_order_state()
+
+    # 2. ACCESS construction runs first, preserving v99's proven trajectory.  v102 built
+    #    the baseline first and changed the access basin even when it later routed to core.
+    arm_budget = access_budget - 1.0
+    access_started = time.monotonic()
+    access_deadline = access_started + arm_budget
+    settle_reserve = min(arm_budget * 0.4, 38.0)
+    construct_budget = max(
+        1.0, access_deadline - settle_reserve - time.monotonic() - 2.0)
+    a_sol = None
+    a_rc = None
+    armed, old = _arm(access_budget)
+    try:
+        a_sol, a_rc = access.construct_rung0(prob_info, construct_budget)
+        best, best_obj = _keep(prob_info, best, best_obj, a_sol)
+    except _Deadline:
+        pass
+    except Exception as exc:  # noqa: BLE001
+        print(f"[Race] access construction failed: {exc}")
+    finally:
+        _disarm(armed, old)
+
+    # 3. Build the core's normal Phase-1 seed after access, then reuse it in the core arm.
+    #    Its objective is also the router signal.  On access basins we shift settlement by
+    #    exactly the baseline cost, preserving v99's settlement duration and core start.
+    if dynamic_router:
+        core._blk_memo.clear()
+        core._base_packs.clear()
+        core._order_keys.clear()
+        baseline_started = time.monotonic()
+        expected_core_budget = max(5.0, timelimit - access_budget)
+        try:
+            baseline_sol = core._run_baseline(
+                prob_info, 0.60 * expected_core_budget,
+                deadline - core._ENTRY_RESERVE, deadline - 2.0)
+            baseline_cost = time.monotonic() - baseline_started
+            baseline_obj = (_objective(prob_info, baseline_sol)
+                            if baseline_sol is not None else None)
+            if baseline_obj is None:
+                baseline_sol = None
+        except Exception as exc:  # noqa: BLE001
+            print(f"[Race] baseline probe failed: {exc}")
+            baseline_sol = None
+            baseline_obj = None
+            baseline_cost = time.monotonic() - baseline_started
+
+    if a_sol is not None:
+        ratio = (a_rc["objective"] / baseline_obj
+                 if a_rc is not None and baseline_obj is not None else None)
+        should_settle = not dynamic_router or ratio is None or ratio < core_skip_ratio
+        if should_settle:
+            shifted_deadline = min(
+                deadline - 5.0, access_deadline + (baseline_cost or 0.0))
+            remain = shifted_deadline - time.monotonic()
+            if remain > 1.0:
+                armed, old = _arm(remain + 0.5)
+                try:
+                    a_sol, a_rc = access.settle(
+                        prob_info, a_sol, shifted_deadline - 0.5)
+                    best, best_obj = _keep(prob_info, best, best_obj, a_sol)
+                except _Deadline:
+                    pass
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[Race] access settlement failed: {exc}")
+                finally:
+                    _disarm(armed, old)
+        else:
+            print(f"[Race] obvious core basin: rung0/baseline={ratio:.3f}; "
+                  "skipping access settlement.")
+
+    # 4. CORE arm: the entire remaining budget as one clean run (the majority winner needs
+    #    depth; fragmenting it hurts the budget-sensitive core-win instances).
+    core_budget = deadline - time.monotonic()
+    if core_budget > 5.0:
+        try:
+            c_sol = core.algorithm(prob_info, core_budget, baseline_sol, baseline_cost)
+            best, best_obj = _keep(prob_info, best, best_obj, c_sol)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[Race] core arm failed: {exc}")
+
+    return best

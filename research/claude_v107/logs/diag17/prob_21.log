@@ -1,0 +1,170 @@
+[Greedy] Instance : prob_21
+[Greedy] Bays     : 3  |  Blocks : 100  |  Timelimit : 120.6s
+[Greedy] Weights  : w1=13333  w2=10  w3=150
+[Greedy] --------------------------------------------------------
+[Greedy]   bay[0]  99x24
+[Greedy]   bay[1]  175x18
+[Greedy]   bay[2]  159x29
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 1 : EDD greedy placement ...
+[Greedy]     10/100  block73   -> bay2 (16,1) oi=3  t=[0,20)  loads=[b0=138 b1=352 b2=200]  fallback=0  0.0s
+[Greedy]     20/100  block13   -> bay0 (54,15) oi=6  t=[8,29)  loads=[b0=489 b1=615 b2=982]  fallback=0  0.0s
+[Greedy]     30/100  block8    -> bay0 (70,6) oi=6  t=[15,36)  loads=[b0=535 b1=1007 b2=1239]  fallback=0  0.1s
+[Greedy]     40/100  block25   -> bay0 (17,8) oi=4  t=[24,40)  loads=[b0=688 b1=1323 b2=1865]  fallback=0  0.2s
+[Greedy]     50/100  block12   -> bay2 (0,20) oi=4  t=[6,33)  loads=[b0=929 b1=1630 b2=2365]  fallback=0  0.2s
+[Greedy]     60/100  block51   -> bay1 (92,8) oi=6  t=[29,48)  loads=[b0=1169 b1=2035 b2=2432]  fallback=0  0.4s
+[Greedy]     70/100  block3    -> bay2 (128,9) oi=4  t=[33,56)  loads=[b0=1512 b1=2400 b2=3007]  fallback=0  0.5s
+[Greedy]     80/100  block87   -> bay0 (14,22) oi=2  t=[35,60)  loads=[b0=1687 b1=2841 b2=3540]  fallback=0  0.6s
+[Greedy]     90/100  block92   -> bay1 (35,0) oi=0  t=[46,65)  loads=[b0=2339 b1=3263 b2=4296]  fallback=0  0.7s
+[Greedy]    100/100  block67   -> bay1 (161,18) oi=2  t=[56,85)  loads=[b0=2424 b1=4166 b2=4963]  fallback=0  0.8s
+[Greedy] Phase 1 done  |  placed=100  bay0=2424  bay1=4166  bay2=4963  elapsed=0.76s
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 2 : repair  mode=greedy
+[Greedy] Repair pass 1: 4 violation(s)  stage=3  elapsed=0.8s
+[Greedy]   repair   1/4  block93   [time]  bay1 (132,16)  N/A -> [5,24)  elapsed=0.8s
+[Greedy]   repair   2/4  block62   [time]  bay1 (29,4)  N/A -> [19,35)  elapsed=0.9s
+[Greedy]   repair   3/4  block43   [time]  bay1 (57,7)  N/A -> [19,41)  elapsed=0.9s
+[Greedy]   repair   4/4  block41   [time]  bay1 (79,18)  N/A -> [29,58)  elapsed=1.0s
+[Greedy] Repair done  |  feasible  obj=2011853  elapsed=1.0s
+[Greedy] --------------------------------------------------------
+[Greedy] Done  |  assigned=100/100  elapsed=1.03s
+[Greedy] Objective : 2011853  (obj1=121.0  obj2=1021.0  obj3=2589.0)
+macro   3/100  beam= 6 partial=633 elapsed=0.1s
+macro   6/100  beam= 6 partial=1,963 elapsed=0.5s
+macro   9/100  beam= 6 partial=2,384 elapsed=0.9s
+macro  12/100  beam= 6 partial=4,079 elapsed=1.3s
+macro  15/100  beam= 6 partial=4,841 elapsed=1.8s
+macro  18/100  beam= 6 partial=5,790 elapsed=2.3s
+macro  21/100  beam= 6 partial=7,013 elapsed=2.9s
+macro  24/100  beam= 6 partial=15,386 elapsed=3.5s
+macro  27/100  beam= 6 partial=16,598 elapsed=4.2s
+macro  30/100  beam= 6 partial=16,099 elapsed=4.9s
+macro  33/100  beam= 6 partial=23,255 elapsed=5.6s
+macro  36/100  beam= 6 partial=46,544 elapsed=6.3s
+macro  39/100  beam= 6 partial=54,178 elapsed=7.1s
+macro  42/100  beam= 6 partial=63,147 elapsed=7.8s
+macro  45/100  beam= 6 partial=80,902 elapsed=8.5s
+macro  48/100  beam= 6 partial=97,298 elapsed=9.2s
+macro  51/100  beam= 6 partial=125,850 elapsed=9.8s
+macro  54/100  beam= 6 partial=128,135 elapsed=10.7s
+macro  57/100  beam= 6 partial=128,040 elapsed=11.5s
+macro  60/100  beam= 6 partial=163,282 elapsed=12.2s
+macro  63/100  beam= 6 partial=211,209 elapsed=13.0s
+macro  66/100  beam= 6 partial=395,439 elapsed=13.8s
+macro  69/100  beam= 6 partial=397,145 elapsed=14.7s
+macro  72/100  beam= 6 partial=550,430 elapsed=15.5s
+macro  75/100  beam= 6 partial=558,790 elapsed=16.4s
+macro  78/100  beam= 6 partial=612,544 elapsed=17.4s
+macro  81/100  beam= 6 partial=683,172 elapsed=18.3s
+macro  84/100  beam= 6 partial=1,043,919 elapsed=19.0s
+macro  87/100  beam= 6 partial=1,426,300 elapsed=19.8s
+macro  90/100  beam= 6 partial=1,466,953 elapsed=20.8s
+macro  93/100  beam= 6 partial=1,755,347 elapsed=21.6s
+macro  96/100  beam= 6 partial=2,030,378 elapsed=22.3s
+macro  99/100  beam= 6 partial=2,306,995 elapsed=22.7s
+macro 100/100  beam= 6 partial=2,906,206 elapsed=22.8s
+[Race] obvious core basin: rung0/baseline=1.264; skipping access settlement.
+[Alg] Phase 1: reusing precomputed feasible baseline.
+[Alg] Baseline: obj=2011853.00  (Z1=121.0 Z2=1021.0 Z3=2589.0)  elapsed=0.1s
+[Alg] Phase 1.5: Gurobi bay assignment (10s) ...
+[Alg] Gurobi failed (Model too large for size-limited license; visit https://gurobi.com/unrestricted for more information) -- skipping.
+[Alg] Phase 2: reinsertion engine (272.0s budget) ...
+[Alg] Engine accepted: obj=1876440.00  (Z1=110.0 Z2=1051.0 Z3=2662.0)
+[Alg] Phase 4: restarts (189.7s budget) ...
+[diag] p4 it=1 used=4.6s rem=185.1s -> obj=2097644.0 vs best=1876440
+[diag] p4 it=2 used=6.5s rem=178.6s -> obj=4181101.0 vs best=1876440
+[diag] p4 it=3 used=4.9s rem=173.7s -> obj=2992203.0 vs best=1876440
+[diag] p4 it=4 used=5.0s rem=168.7s -> obj=2992203.0 vs best=1876440
+[diag] p4 it=5 used=2.2s rem=166.5s -> obj=2642431.0 vs best=1876440
+[diag] p4 it=6 used=3.7s rem=162.8s -> obj=2140844.0 vs best=1876440
+[diag] p4 it=7 used=1.8s rem=161.1s -> obj=2416970.0 vs best=1876440
+[diag] p4 it=8 used=1.8s rem=159.3s -> obj=1854724.0 vs best=1876440
+[Alg] Restart improved: obj=1854724.00
+[diag] p4 it=9 used=2.5s rem=156.8s -> obj=2376947.0 vs best=1854724
+[diag] p4 it=10 used=0.7s rem=156.1s -> obj=1811445.0 vs best=1854724
+[Alg] Restart improved: obj=1811445.00
+[diag] p4 it=11 used=1.3s rem=154.8s -> obj=1771446.0 vs best=1811445
+[Alg] Restart improved: obj=1771446.00
+[diag] p4 it=12 used=0.8s rem=154.1s -> obj=2156870.0 vs best=1771446
+[diag] p4 it=13 used=3.9s rem=150.1s -> obj=1650216.0 vs best=1771446
+[Alg] Restart improved: obj=1650216.00
+[diag] p4 it=14 used=3.2s rem=146.9s -> obj=2500011.0 vs best=1650216
+[diag] p4 it=15 used=1.4s rem=145.6s -> obj=2440873.0 vs best=1650216
+[diag] p4 it=16 used=2.1s rem=143.5s -> obj=2750935.0 vs best=1650216
+[diag] p4 it=17 used=2.4s rem=141.1s -> obj=2579273.0 vs best=1650216
+[diag] p4 it=18 used=1.3s rem=139.7s -> obj=1789746.0 vs best=1650216
+[diag] p4 it=19 used=0.8s rem=138.9s -> obj=1994361.0 vs best=1650216
+[diag] p4 it=20 used=2.0s rem=136.9s -> obj=1853874.0 vs best=1650216
+[diag] p4 it=21 used=2.0s rem=134.9s -> obj=1705047.0 vs best=1650216
+[diag] p4 it=22 used=1.4s rem=133.5s -> obj=2170306.0 vs best=1650216
+[diag] p4 it=23 used=1.6s rem=132.0s -> obj=2337155.0 vs best=1650216
+[diag] p4 it=24 used=0.7s rem=131.3s -> obj=2519528.0 vs best=1650216
+[diag] p4 it=25 used=1.7s rem=129.5s -> obj=2761762.0 vs best=1650216
+[diag] p4 it=26 used=0.7s rem=128.8s -> obj=2064776.0 vs best=1650216
+[diag] p4 it=27 used=1.4s rem=127.4s -> obj=1657496.0 vs best=1650216
+[diag] p4 it=28 used=1.3s rem=126.1s -> obj=2073712.0 vs best=1650216
+[diag] p4 it=29 used=2.5s rem=123.6s -> obj=1808062.0 vs best=1650216
+[diag] p4 it=30 used=3.9s rem=119.7s -> obj=2453846.0 vs best=1650216
+[diag] p4 it=31 used=2.6s rem=117.2s -> obj=1712014.0 vs best=1650216
+[diag] p4 it=32 used=1.3s rem=115.9s -> obj=2207609.0 vs best=1650216
+[diag] p4 it=33 used=1.2s rem=114.7s -> obj=2217672.0 vs best=1650216
+[diag] p4 it=34 used=1.3s rem=113.4s -> obj=1650216.0 vs best=1650216
+[diag] p4 it=35 used=1.2s rem=112.2s -> obj=2168393.0 vs best=1650216
+[diag] p4 it=36 used=0.7s rem=111.5s -> obj=1650216.0 vs best=1650216
+[diag] p4 it=37 used=1.3s rem=110.2s -> obj=1893850.0 vs best=1650216
+[diag] p4 it=38 used=3.4s rem=106.7s -> obj=2088255.0 vs best=1650216
+[diag] p4 it=39 used=5.2s rem=101.6s -> obj=1833984.0 vs best=1650216
+[diag] p4 it=40 used=0.6s rem=101.0s -> obj=1676882.0 vs best=1650216
+[diag] p4 it=41 used=0.8s rem=100.2s -> obj=1868484.0 vs best=1650216
+[diag] p4 it=42 used=0.7s rem=99.5s -> obj=2272024.0 vs best=1650216
+[diag] p4 it=43 used=3.6s rem=95.9s -> obj=2802577.0 vs best=1650216
+[diag] p4 it=44 used=0.6s rem=95.3s -> obj=1863304.0 vs best=1650216
+[diag] p4 it=45 used=1.2s rem=94.1s -> obj=1823715.0 vs best=1650216
+[diag] p4 it=46 used=1.7s rem=92.3s -> obj=1812115.0 vs best=1650216
+[diag] p4 it=47 used=1.4s rem=91.0s -> obj=2301163.0 vs best=1650216
+[diag] p4 it=48 used=1.7s rem=89.3s -> obj=2180763.0 vs best=1650216
+[diag] p4 it=49 used=1.2s rem=88.0s -> obj=1685665.0 vs best=1650216
+[diag] p4 it=50 used=0.6s rem=87.4s -> obj=1767940.0 vs best=1650216
+[diag] p4 it=51 used=0.8s rem=86.6s -> obj=1650216.0 vs best=1650216
+[diag] p4 it=52 used=1.7s rem=84.9s -> obj=1918113.0 vs best=1650216
+[diag] p4 it=53 used=4.4s rem=80.5s -> obj=2173769.0 vs best=1650216
+[diag] p4 it=54 used=1.3s rem=79.2s -> obj=1903543.0 vs best=1650216
+[diag] p4 it=55 used=1.6s rem=77.7s -> obj=2330332.0 vs best=1650216
+[diag] p4 it=56 used=1.2s rem=76.5s -> obj=1933272.0 vs best=1650216
+[diag] p4 it=57 used=0.6s rem=75.8s -> obj=2151887.0 vs best=1650216
+[diag] p4 it=58 used=1.4s rem=74.4s -> obj=1658682.0 vs best=1650216
+[diag] p4 it=59 used=1.6s rem=72.8s -> obj=1923282.0 vs best=1650216
+[diag] p4 it=60 used=1.9s rem=71.0s -> obj=2674401.0 vs best=1650216
+[diag] p4 it=61 used=1.6s rem=69.4s -> obj=2202562.0 vs best=1650216
+[diag] p4 it=62 used=2.3s rem=67.0s -> obj=2123641.0 vs best=1650216
+[diag] p4 it=63 used=0.7s rem=66.3s -> obj=2189110.0 vs best=1650216
+[diag] p4 it=64 used=4.0s rem=62.3s -> obj=1716364.0 vs best=1650216
+[diag] p4 it=65 used=1.3s rem=60.9s -> obj=1650216.0 vs best=1650216
+[diag] p4 it=66 used=3.3s rem=57.6s -> obj=1631016.0 vs best=1650216
+[Alg] Restart improved: obj=1631016.00
+[diag] p4 it=67 used=2.2s rem=55.5s -> obj=2606446.0 vs best=1631016
+[diag] p4 it=68 used=0.9s rem=54.6s -> obj=1631016.0 vs best=1631016
+[diag] p4 it=69 used=6.0s rem=48.6s -> obj=2488575.0 vs best=1631016
+[diag] p4 it=70 used=1.8s rem=46.8s -> obj=2404357.0 vs best=1631016
+[diag] p4 it=71 used=4.3s rem=42.5s -> obj=1639426.0 vs best=1631016
+[diag] p4 it=72 used=2.8s rem=39.8s -> obj=2331672.0 vs best=1631016
+[diag] p4 it=73 used=1.4s rem=38.4s -> obj=2084175.0 vs best=1631016
+[diag] p4 it=74 used=1.5s rem=36.9s -> obj=1631016.0 vs best=1631016
+[diag] p4 it=75 used=2.8s rem=34.1s -> obj=1631016.0 vs best=1631016
+[diag] p4 it=76 used=4.7s rem=29.4s -> obj=2928960.0 vs best=1631016
+[diag] p4 it=77 used=2.3s rem=27.1s -> obj=2286093.0 vs best=1631016
+[diag] p4 it=78 used=2.1s rem=25.0s -> obj=2203152.0 vs best=1631016
+[diag] p4 it=79 used=3.4s rem=21.6s -> obj=2160463.0 vs best=1631016
+[diag] p4 it=80 used=5.6s rem=16.1s -> obj=2400177.0 vs best=1631016
+[diag] p4 it=81 used=2.9s rem=13.2s -> obj=1830191.0 vs best=1631016
+[diag] p4 it=82 used=2.7s rem=10.4s -> obj=2042906.0 vs best=1631016
+[diag] p4 it=83 used=1.4s rem=9.0s -> obj=1631016.0 vs best=1631016
+[diag] p4 it=84 used=2.2s rem=6.9s -> obj=1870190.0 vs best=1631016
+[diag] p4 it=85 used=4.1s rem=2.8s -> obj=2274900.0 vs best=1631016
+[Alg] CP re-timing accepted: 1 bay(s)  obj=1617683.00  (Z1=91.0 Z2=328.0 Z3=2674.0)
+[Alg] Phase 7: cross-bay relocate (82.1s) ...
+[Alg] Deep make-room: 1 bundle move(s) accepted
+[Alg] Cross-bay relocate rejected (no full-check improvement).
+[Alg] Phase 9: whole-instance exact CP-SAT (78.1s) ...
+[Alg] Full CP-SAT: no solve.
+[Alg] Done  obj=1617683.00  elapsed=242.14s

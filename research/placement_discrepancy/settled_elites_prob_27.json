@@ -1,0 +1,106 @@
+{
+  "instance": "prob_27",
+  "reference_v110": 34005305,
+  "results": [
+    {
+      "label": "greedy_control",
+      "depth": 0,
+      "signature": null,
+      "discrepancies": {},
+      "raw": 45505483.0,
+      "polished": 44037027.0,
+      "settled": 36598550.0,
+      "retimed": 36105229.0,
+      "final": 36105229.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 142.1384543029999,
+      "delta_vs_v110": 2099924.0
+    },
+    {
+      "label": "elite_1",
+      "depth": 2,
+      "signature": [
+        1281418416298416496,
+        6890470854938284368
+      ],
+      "discrepancies": {
+        "22": 3,
+        "86": 1
+      },
+      "source_row": {
+        "depth": 2,
+        "point1": 22,
+        "alt1": 3,
+        "point2": 86,
+        "alt2": 1,
+        "block_id1": 101,
+        "block_id2": 147,
+        "objective": 43596258.0,
+        "delta_vs_greedy": -1909225.0,
+        "critical_score_1": 14.03500000008316,
+        "critical_score_2": 19.633331999963847,
+        "signature": [
+          1281418416298416496,
+          6890470854938284368
+        ]
+      },
+      "raw": 43596258.0,
+      "polished": 40305444.0,
+      "settled": 35849208.0,
+      "retimed": 35409219.0,
+      "final": 35409219.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 121.89959357599992,
+      "delta_vs_v110": 1403914.0
+    },
+    {
+      "label": "elite_2",
+      "depth": 2,
+      "signature": [
+        -2514465361837588721,
+        4679592809792714280
+      ],
+      "discrepancies": {
+        "38": 2,
+        "132": 3
+      },
+      "source_row": {
+        "depth": 2,
+        "point1": 38,
+        "alt1": 2,
+        "point2": 132,
+        "alt2": 3,
+        "block_id1": 59,
+        "block_id2": 25,
+        "objective": 43653175.0,
+        "delta_vs_greedy": -1852308.0,
+        "critical_score_1": 14.87500000004678,
+        "critical_score_2": 18.555,
+        "signature": [
+          -2514465361837588721,
+          4679592809792714280
+        ]
+      },
+      "raw": 43653175.0,
+      "polished": 42461155.0,
+      "settled": 37980306.0,
+      "retimed": 37233658.0,
+      "final": 37233658.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 145.79862850100017,
+      "delta_vs_v110": 3228353.0
+    }
+  ]
+}

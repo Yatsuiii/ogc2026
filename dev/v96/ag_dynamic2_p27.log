@@ -1,0 +1,2 @@
+POLISH 39,681,512 -> 39,259,385
+FINAL feasible=True objective=39,259,385 Z1=2,829 Z2=964 Z3=3,846 elapsed=44.4s output=dev/access_graph_beam_prob27_dynamic_v2.json

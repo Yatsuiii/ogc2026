@@ -1,0 +1,114 @@
+{
+  "instance": "prob_38",
+  "reference_v110": 55028617,
+  "results": [
+    {
+      "label": "elite_2",
+      "source_row": {
+        "depth": 2,
+        "point1": 35,
+        "alt1": 2,
+        "point2": 146,
+        "alt2": 2,
+        "block_id1": 201,
+        "block_id2": 179,
+        "objective": 65254816.0,
+        "delta_vs_greedy": -984334.0,
+        "critical_score_1": 24.00000000008436,
+        "critical_score_2": 22.52144981428388,
+        "signature": [
+          -2863305006222895937,
+          5624856538572571439
+        ]
+      },
+      "discrepancies": {
+        "35": 2,
+        "146": 2
+      },
+      "raw": 65254816.0,
+      "polished": 63134516.0,
+      "settled": 57587889.0,
+      "retimed": 56721244.0,
+      "final": 56721244.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 170.16829063299974,
+      "delta_vs_v110": 1692627.0
+    },
+    {
+      "label": "elite_3",
+      "source_row": {
+        "depth": 2,
+        "point1": 35,
+        "alt1": 2,
+        "point2": 166,
+        "alt2": 2,
+        "block_id1": 201,
+        "block_id2": 135,
+        "objective": 65524421.0,
+        "delta_vs_greedy": -714729.0,
+        "critical_score_1": 24.00000000008436,
+        "critical_score_2": 25.32000000009637,
+        "signature": [
+          -6361065128873351082,
+          -3855708605805730829
+        ]
+      },
+      "discrepancies": {
+        "35": 2,
+        "166": 2
+      },
+      "raw": 65524421.0,
+      "polished": 62831992.0,
+      "settled": 58355597.0,
+      "retimed": 58182268.0,
+      "final": 58182268.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 168.04583265099973,
+      "delta_vs_v110": 3153651.0
+    },
+    {
+      "label": "elite_4",
+      "source_row": {
+        "depth": 2,
+        "point1": 35,
+        "alt1": 2,
+        "point2": 103,
+        "alt2": 2,
+        "block_id1": 201,
+        "block_id2": 18,
+        "objective": 65676621.0,
+        "delta_vs_greedy": -562529.0,
+        "critical_score_1": 24.00000000008436,
+        "critical_score_2": 29.256666666695747,
+        "signature": [
+          2148550405728761124,
+          -2606752576386181243
+        ]
+      },
+      "discrepancies": {
+        "35": 2,
+        "103": 2
+      },
+      "raw": 65676621.0,
+      "polished": 64630975.0,
+      "settled": 57668330.0,
+      "retimed": 56601690.0,
+      "final": 56601690.0,
+      "stage_adoptions": [
+        "polish",
+        "settle",
+        "retime"
+      ],
+      "elapsed_s": 177.17504015299983,
+      "delta_vs_v110": 1573073.0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+=== round 1: solving master (60s budget, 0 forbidden pairs) ===
+  master status=FEASIBLE  bound=989291  incumbent_obj=9620940  (60.0s)
+  realization: all 200 blocks placed. checker feasible=False objective=None stage=2
+  every block found A placement, but the FULL configuration is checker-infeasible (stage 2) -- treating [18, 56, 69, 96, 131, 150, 159, 170] as the failed set for a no-good cut.
+  added 8 no-good cut(s), re-solving ...
+=== round 2: solving master (60s budget, 8 forbidden pairs) ===
+  master status=FEASIBLE  bound=1061462  incumbent_obj=9295722  (60.0s)
+  realization: all 200 blocks placed. checker feasible=False objective=None stage=2
+  every block found A placement, but the FULL configuration is checker-infeasible (stage 2) -- treating [7, 14, 17, 24, 31, 32, 96, 99, 112, 113, 161, 168, 170, 199] as the failed set for a no-good cut.
+  added 14 no-good cut(s), re-solving ...
+=== round 3: solving master (60s budget, 22 forbidden pairs) ===
+  master status=FEASIBLE  bound=1107894  incumbent_obj=11353024  (60.0s)
+  realization: all 200 blocks placed. checker feasible=False objective=None stage=2
+  every block found A placement, but the FULL configuration is checker-infeasible (stage 2) -- treating [60, 113] as the failed set for a no-good cut.
+  added 2 no-good cut(s), re-solving ...
+=== round 4: solving master (60s budget, 24 forbidden pairs) ===
+  master status=FEASIBLE  bound=1109814  incumbent_obj=9522991  (60.0s)
+  realization: all 200 blocks placed. checker feasible=False objective=None stage=2
+  every block found A placement, but the FULL configuration is checker-infeasible (stage 2) -- treating [32, 38, 84, 154, 173, 190] as the failed set for a no-good cut.
+  added 6 no-good cut(s), re-solving ...
+=== round 5: solving master (60s budget, 30 forbidden pairs) ===
+  master status=FEASIBLE  bound=1148750  incumbent_obj=10488567  (60.0s)
+  realization: all 200 blocks placed. checker feasible=False objective=None stage=2
+  every block found A placement, but the FULL configuration is checker-infeasible (stage 2) -- treating [7, 91, 128, 146, 148, 161] as the failed set for a no-good cut.
+  added 6 no-good cut(s), re-solving ...
+Exhausted 5 cut-and-realize rounds without a complete feasible realization. Reporting geometric obstruction and closing this formulation.

@@ -1,0 +1,42 @@
+{
+ "prob_25": {
+  "feasible": true,
+  "obj": 361867.0,
+  "sec": 280.8
+ },
+ "prob_26": {
+  "feasible": true,
+  "obj": 12949578.0,
+  "sec": 280.4
+ },
+ "prob_27": {
+  "feasible": true,
+  "obj": 35417672.0,
+  "sec": 297.1
+ },
+ "prob_28": {
+  "feasible": true,
+  "obj": 4722159.0,
+  "sec": 250.6
+ },
+ "prob_29": {
+  "feasible": true,
+  "obj": 516010.0,
+  "sec": 249.0
+ },
+ "prob_30": {
+  "feasible": true,
+  "obj": 6314386.0,
+  "sec": 281.5
+ },
+ "prob_31": {
+  "feasible": true,
+  "obj": 11256666.0,
+  "sec": 284.4
+ },
+ "prob_32": {
+  "feasible": true,
+  "obj": 4442277.0,
+  "sec": 291.3
+ }
+}

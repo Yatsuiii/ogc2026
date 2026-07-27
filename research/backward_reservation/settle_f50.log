@@ -1,0 +1,6 @@
+raw       obj=    25,570,528 Z1=   7001 Z2=   5879 Z3=   3678
+[Alg] Deep make-room: 4 bundle move(s) accepted
+[Alg] Deep make-room: 1 bundle move(s) accepted
+settled   obj=     5,393,827 Z1=   1119 Z2=   1040 Z3=   2765  (77.9s)
+best=5,393,827  vs v102 4,438,944 -> +21.51%
+wrote best -> seed_f50_settled.json

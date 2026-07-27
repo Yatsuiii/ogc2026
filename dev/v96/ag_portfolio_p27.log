@@ -1,0 +1,4 @@
+pass 1 [B6/F8/C2/P2/L6] raw=39,681,512 polished=39,259,385 pass_time=45.7s best=39,259,385 [B6/F8/C2/P2/L6] elapsed=45.7s
+pass 2 [B8/F10/C2/P2/L10] raw=36,952,404 polished=36,657,605 pass_time=97.9s best=36,657,605 [B8/F10/C2/P2/L10] elapsed=143.6s
+pass 3 [B10/F10/C3/P2/L12] raw=43,971,408 polished=43,050,952 pass_time=155.5s best=36,657,605 [B8/F10/C2/P2/L10] elapsed=299.1s
+FINAL feasible=True objective=36,657,605 Z1=2,629 Z2=574 Z3=4,010 elapsed=299.1s output=dev/access_graph_beam_prob27_portfolio.json

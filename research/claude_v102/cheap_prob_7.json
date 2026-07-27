@@ -1,0 +1,15 @@
+{
+ "baseline_cost": 0.95,
+ "baseline_obj": 140857.0,
+ "cheap_obj": 134648.0,
+ "cheap_ratio": 0.9559,
+ "cheap_s": 0.51,
+ "n_bays": 3,
+ "n_blocks": 150,
+ "name": "prob_7",
+ "weights": {
+  "w1": 17778,
+  "w2": 7,
+  "w3": 150
+ }
+}

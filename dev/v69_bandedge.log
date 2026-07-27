@@ -1,0 +1,5 @@
+prob_21 incumbent (240s pipeline): obj=1631016 z1=92 [224s build]
+prob_21 tardy_clear (capped S): obj=1604350 z1=90 (-1.63%) [88s]
+prob_24 incumbent (240s pipeline): obj=998605 z1=55 [227s build]
+prob_24 tardy_clear (capped S): obj=958606 z1=52 (-4.01%) [88s]
+=== BANDEDGE DONE ===

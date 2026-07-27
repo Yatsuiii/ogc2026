@@ -1,0 +1,12 @@
+  accept seed=209 size=18 order=constrained gain=+16,360 obj=52,897,768 [5.0s] STOLEN=[(231, 75)]
+ALNS prob_38.json beam=16 alt=5 cand=48 attempts=37 accepts=1
+  obj 52,914,128 -> 52,897,768  delta=-16,360 (-0.03%)  Z1 3856 -> 3856  feasible=True
+  size=8   order=constrained tries=3   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.0s/try
+  size=8   order=edd         tries=7   accepts=0   gain=          0  best=          +0  median=    +467,890  failed=0   1.9s/try
+  size=8   order=tardy       tries=3   accepts=0   gain=          0  best=          +0  median=    +811,884  failed=0   1.7s/try
+  size=12  order=constrained tries=1   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   3.3s/try
+  size=12  order=edd         tries=3   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   3.4s/try
+  size=12  order=tardy       tries=5   accepts=0   gain=          0  best=          +0  median=    +811,884  failed=0   3.4s/try
+  size=18  order=constrained tries=9   accepts=1   gain=     16,360  best=     -16,360  median=  +1,689,536  failed=4   3.7s/try
+  size=18  order=edd         tries=4   accepts=0   gain=          0  best=  +1,066,025  median=  +2,364,797  failed=0   5.2s/try
+  size=18  order=tardy       tries=2   accepts=0   gain=          0  best=  +1,327,409  median=  +2,980,723  failed=0   5.4s/try

@@ -1,0 +1,12 @@
+  accept seed=17 size=12 order=edd gain=+32,770 obj=33,057,638 [1.8s]
+ALNS prob_27.json beam=16 alt=5 cand=48 attempts=59 accepts=1
+  obj 33,090,408 -> 33,057,638  delta=-32,770 (-0.10%)  Z1 2348 -> 2348  feasible=True
+  size=8   order=constrained tries=7   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   1.2s/try
+  size=8   order=edd         tries=9   accepts=0   gain=          0  best=          +0  median=          +0  failed=1   1.1s/try
+  size=8   order=tardy       tries=5   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   1.3s/try
+  size=12  order=constrained tries=4   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   1.8s/try
+  size=12  order=edd         tries=4   accepts=1   gain=     32,770  best=     -32,770  median=          +0  failed=0   1.8s/try
+  size=12  order=tardy       tries=8   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.0s/try
+  size=18  order=constrained tries=11  accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.9s/try
+  size=18  order=edd         tries=7   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   2.8s/try
+  size=18  order=tardy       tries=4   accepts=0   gain=          0  best=          +0  median=          +0  failed=0   3.0s/try

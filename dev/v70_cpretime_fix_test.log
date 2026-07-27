@@ -1,0 +1,10 @@
+prob_38 incumbent (120s pipeline): obj=56257423 z1=4109 [119s]
+prob_38 cp_retime: 2 bay(s) improved [37s]
+prob_38: retime output INFEASIBLE per checker, stage=5
+prob_40 incumbent (120s pipeline): obj=3333316 z1=4804 [119s]
+prob_40 cp_retime: 4 bay(s) improved [51s]
+prob_40: retime output INFEASIBLE per checker, stage=5
+prob_27 incumbent (120s pipeline): obj=39475520 z1=2838 [119s]
+prob_27 cp_retime: 1 bay(s) improved [31s]
+prob_27 AFTER cp_retime: obj=39075530 (-1.01%) z1=2808 (z1 -1.06%)
+=== CPRETIME FIX TEST DONE ===

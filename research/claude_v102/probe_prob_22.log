@@ -1,0 +1,94 @@
+[Greedy] Instance : prob_22
+[Greedy] Bays     : 2  |  Blocks : 100  |  Timelimit : 120.6s
+[Greedy] Weights  : w1=13333  w2=3  w3=400
+[Greedy] --------------------------------------------------------
+[Greedy]   bay[0]  90x16
+[Greedy]   bay[1]  179x21
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 1 : EDD greedy placement ...
+[Greedy]     10/100  block16   -> bay0 (26,7) oi=5  t=[5,16)  loads=[b0=848 b1=212]  fallback=0  0.0s
+[Greedy]     20/100  block11   -> bay0 (40,0) oi=0  t=[10,19)  loads=[b0=1092 b1=544]  fallback=0  0.0s
+[Greedy]     30/100  block57   -> bay1 (10,0) oi=4  t=[18,26)  loads=[b0=1101 b1=1607]  fallback=0  0.1s
+[Greedy]     40/100  block19   -> bay0 (41,14) oi=5  t=[19,34)  loads=[b0=1474 b1=2052]  fallback=0  0.1s
+[Greedy]     50/100  block35   -> bay1 (176,0) oi=0  t=[23,37)  loads=[b0=1539 b1=3196]  fallback=0  0.1s
+[Greedy]     60/100  block24   -> bay1 (42,5) oi=0  t=[29,44)  loads=[b0=1692 b1=3852]  fallback=0  0.2s
+[Greedy]     70/100  block73   -> bay0 (16,0) oi=0  t=[38,49)  loads=[b0=2140 b1=4161]  fallback=0  0.2s
+[Greedy]     80/100  block18   -> bay0 (52,6) oi=0  t=[41,51)  loads=[b0=3240 b1=4714]  fallback=0  0.3s
+[Greedy]     90/100  block45   -> bay1 (51,0) oi=2  t=[44,55)  loads=[b0=3583 b1=5170]  fallback=0  0.3s
+[Greedy]    100/100  block62   -> bay1 (136,9) oi=4  t=[49,64)  loads=[b0=3711 b1=5987]  fallback=0  0.4s
+[Greedy] Phase 1 done  |  placed=100  bay0=3711  bay1=5987  elapsed=0.41s
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 2 : repair  mode=greedy
+[Greedy] Repair pass 1: 1 violation(s)  stage=2  elapsed=0.4s
+[Greedy]   repair   1/1  block80   [time]  bay1 (47,18)  N/A -> [29,38)  elapsed=0.4s
+[Greedy] Repair pass 2: 3 violation(s)  stage=3  elapsed=0.4s
+[Greedy]   repair   1/3  block99   [time]  bay1 (95,13)  N/A -> [4,16)  elapsed=0.5s
+[Greedy]   repair   2/3  block53   [time]  bay0 (26,11)  N/A -> [37,47)  elapsed=0.5s
+[Greedy]   repair   3/3  block42   [time]  bay0 (39,0)  N/A -> [43,54)  elapsed=0.5s
+[Greedy] Repair pass 3: 2 violation(s)  stage=5  elapsed=0.5s
+[Greedy]   repair   1/1  block42   [forced]  bay0 (0,0)  N/A -> [58,69)  elapsed=0.5s
+[Greedy] Repair done  |  feasible  obj=1445171  forced=1  elapsed=0.6s
+[Greedy] --------------------------------------------------------
+[Greedy] Done  |  assigned=100/100  elapsed=0.57s
+[Greedy] Objective : 1445171  (obj1=39.0  obj2=2528.0  obj3=2294.0)
+macro   3/100  beam= 6 partial=147 elapsed=0.0s
+macro   6/100  beam= 6 partial=611 elapsed=0.2s
+macro   9/100  beam= 6 partial=2,490 elapsed=0.4s
+macro  12/100  beam= 6 partial=5,653 elapsed=0.7s
+macro  15/100  beam= 6 partial=7,403 elapsed=1.0s
+macro  18/100  beam= 6 partial=32,446 elapsed=1.4s
+macro  21/100  beam= 6 partial=59,177 elapsed=1.8s
+macro  24/100  beam= 6 partial=116,677 elapsed=2.1s
+macro  27/100  beam= 6 partial=152,321 elapsed=2.5s
+macro  30/100  beam= 6 partial=189,918 elapsed=2.8s
+macro  33/100  beam= 6 partial=214,355 elapsed=3.1s
+macro  36/100  beam= 6 partial=215,259 elapsed=3.4s
+macro  39/100  beam= 6 partial=216,673 elapsed=3.7s
+macro  42/100  beam= 6 partial=216,786 elapsed=4.0s
+macro  45/100  beam= 6 partial=255,355 elapsed=4.4s
+macro  48/100  beam= 6 partial=291,641 elapsed=4.8s
+macro  51/100  beam= 6 partial=299,816 elapsed=5.2s
+macro  54/100  beam= 6 partial=306,624 elapsed=5.6s
+macro  57/100  beam= 6 partial=306,589 elapsed=5.9s
+macro  60/100  beam= 6 partial=346,041 elapsed=6.3s
+macro  63/100  beam= 6 partial=459,895 elapsed=6.7s
+macro  66/100  beam= 6 partial=697,000 elapsed=7.1s
+macro  69/100  beam= 6 partial=760,621 elapsed=7.6s
+macro  72/100  beam= 6 partial=840,597 elapsed=8.1s
+macro  75/100  beam= 6 partial=841,588 elapsed=8.6s
+macro  78/100  beam= 6 partial=910,860 elapsed=9.1s
+macro  81/100  beam= 6 partial=937,007 elapsed=9.6s
+macro  84/100  beam= 6 partial=1,035,847 elapsed=10.1s
+macro  87/100  beam= 6 partial=1,069,221 elapsed=10.8s
+macro  90/100  beam= 6 partial=1,106,259 elapsed=11.4s
+macro  93/100  beam= 6 partial=1,147,696 elapsed=12.0s
+macro  96/100  beam= 6 partial=1,264,235 elapsed=12.5s
+macro  99/100  beam= 6 partial=1,265,134 elapsed=12.8s
+macro 100/100  beam= 6 partial=1,345,052 elapsed=12.8s
+[Alg] Deep make-room: 5 bundle move(s) accepted
+{
+ "T": 300.0,
+ "access_arm_total_s": 16.68,
+ "access_budget": 99.0,
+ "baseline_cost": 0.59,
+ "baseline_obj": 1445171.0,
+ "construct_budget": 58.0,
+ "core_budget_left": 283.32,
+ "n_bays": 2,
+ "n_blocks": 100,
+ "name": "prob_22",
+ "ratio": 0.8351,
+ "rung0_construct_s": 12.91,
+ "rung0_obj": 1206888.0,
+ "rung0_polish_s": 2.33,
+ "rung0_raw_obj": 1345051.0,
+ "settle_s": 0.81,
+ "settled_obj": 995030.0,
+ "skip_settle": false,
+ "trivial_obj": 706523154.0,
+ "weights": {
+  "w1": 13333,
+  "w2": 3,
+  "w3": 400
+ }
+}

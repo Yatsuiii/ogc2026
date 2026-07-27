@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "base_objective": 15363672.0,
+      "base_z1": 1097.0,
+      "instance": "prob_26",
+      "n_tardy_total": 74,
+      "targets": [
+        {
+          "block_id": 119,
+          "domain": null,
+          "examined": 4826,
+          "instance": "prob_26",
+          "objective_delta": 0.0,
+          "old": {
+            "bay_id": 0,
+            "entry": 70,
+            "exit": 89,
+            "orient_idx": 2,
+            "x": 114,
+            "y": 10
+          },
+          "old_weighted_tardiness": 706649,
+          "on_time_candidates_found": 0,
+          "recovered": false,
+          "search_seconds": 0.76,
+          "self_test_contains": true,
+          "self_test_in_grid": true,
+          "weighted_tardiness_recovered": 0.0,
+          "z1_delta": 0.0
+        },
+        {
+          "block_id": 102,
+          "domain": null,
+          "examined": 3534,
+          "instance": "prob_26",
+          "objective_delta": 0.0,
+          "old": {
+            "bay_id": 1,
+            "entry": 63,
+            "exit": 84,
+            "orient_idx": 2,
+            "x": 104,
+            "y": 11
+          },
+          "old_weighted_tardiness": 666650,
+          "on_time_candidates_found": 0,
+          "recovered": false,
+          "search_seconds": 0.56,
+          "self_test_contains": true,
+          "self_test_in_grid": true,
+          "weighted_tardiness_recovered": 0.0,
+          "z1_delta": 0.0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "grid_only_recovered": 0,
+    "n_targets_tested": 2,
+    "pct_combined_recovered": 0.0,
+    "pct_grid_only_recovered": 0.0,
+    "production_contact_recovered": 0,
+    "self_test_failures": 0,
+    "total_sampled_weighted_tardiness": 1373299
+  }
+}

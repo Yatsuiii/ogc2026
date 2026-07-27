@@ -1,0 +1,6 @@
+prob_14 A(cached): obj=236186 Z1=5 tiebreak=147296 (floor 15834) feasible=True
+prob_14 cand: sources=1 floor-diff=29/250 S=9 tardy=3 rich=151 A split Z1=5(w1=17778) Z2=944(w2=5) Z3=1072(w3=133) per-block min/avg/max = 1/5.4/22
+prob_14 solve mode: z1_zero=False
+prob_14 solve: OPTIMAL bound=196070.0 [99s]
+prob_14 RICH: obj=196070 Z1=4 tiebreak=124958 (floor 15834) feasible=True
+prob_14 verdict: -16.98% vs A; 2/250 blocks changed bay

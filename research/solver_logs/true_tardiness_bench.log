@@ -1,0 +1,8 @@
+inst      |     free  true_tard  sched_first | best vs free
+prob_31   |     1245       1641         1714 | free (+0.0%)
+prob_38   |     6320       7482         6848 | free (+0.0%)
+prob_40   |     6947       7803         7790 | free (+0.0%)
+prob_27   |     3410       3841         3470 | free (+0.0%)
+prob_24   |      192        240          224 | free (+0.0%)
+prob_33   |     2784       2767         2795 | true_tard (-0.6%)
+prob_9    |       26          7            1 | sf+tt (-96.2%)

@@ -1,0 +1,138 @@
+{
+  "instance": "prob_27",
+  "seed": 1,
+  "budget_s": 10.0,
+  "best_cost": 41915357.0,
+  "best_validated_cost": 41915357.0,
+  "best_source": "component_swap",
+  "evals": 54,
+  "accepts": 10,
+  "validations": 17,
+  "evals_per_sec": 5.4,
+  "first_feasible_s": 0.0,
+  "cache": {
+    "decode_calls": 71,
+    "parent_resume_hits": 54,
+    "global_resume_hits": 0,
+    "resume_blocks_avg": 50.70422535211268,
+    "resume_fraction_avg": 0.3380281690140845,
+    "cache_size": 357,
+    "global_store_count": 414
+  },
+  "seed_costs": [
+    [
+      "edd",
+      45505483.0
+    ],
+    [
+      "slack",
+      52436151.0
+    ],
+    [
+      "release",
+      47703892.0
+    ],
+    [
+      "schedule_first",
+      47703892.0
+    ],
+    [
+      "proc_pressure",
+      49341821.0
+    ],
+    [
+      "scarcity",
+      64616597.0
+    ],
+    [
+      "workload_release",
+      47862845.0
+    ],
+    [
+      "mix1",
+      45564503.0
+    ],
+    [
+      "mix2",
+      46099910.0
+    ],
+    [
+      "mix3",
+      46964087.0
+    ],
+    [
+      "mix4",
+      47428496.0
+    ],
+    [
+      "mix5",
+      48854204.0
+    ]
+  ],
+  "checkpoints": [],
+  "operators": {
+    "tardy_pull": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    },
+    "blocker_precede": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    },
+    "segment_relocate": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    },
+    "reverse_window": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    },
+    "destroy_reinsert": {
+      "attempts": 1,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.1531192990000818,
+      "gain_per_s": 0.0
+    },
+    "overlap_shuffle": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    },
+    "scarcity_pull": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    },
+    "component_swap": {
+      "attempts": 53,
+      "accepts": 10,
+      "gain": 11262815.0,
+      "spent": 6.054889475000209,
+      "gain_per_s": 1860119.0073745502
+    },
+    "large_restart": {
+      "attempts": 0,
+      "accepts": 0,
+      "gain": 0.0,
+      "spent": 0.0,
+      "gain_per_s": 0.0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "rounds": 283,
+  "elapsed": 47.15894559899971,
+  "complete": true,
+  "shadow_calls": 0,
+  "shadow_mismatches": 0,
+  "objective": 9750974.0,
+  "rc": {
+    "feasible": true,
+    "stage": 5,
+    "violations": [],
+    "objective": 9750974.0,
+    "obj1": 2256.0,
+    "obj2": 1683,
+    "obj3": 4165.0
+  }
+}

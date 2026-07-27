@@ -1,0 +1,10 @@
+ prob_33 [DECODER ]:     10,881,586 feas=True [293.5s]  (-16.25% vs v107 12,993,318)
+ prob_34 [pipeline]:      1,583,899 feas=True [289.7s]  (-0.83% vs v107 1,597,231)
+ prob_35 [DECODER ]:      2,834,671 feas=True [195.0s]  (-28.59% vs v107 3,969,598)
+ prob_36 [pipeline]:        260,924 feas=True [280.1s]  (+0.00% vs v107 260,924)
+ prob_37 [pipeline]:      4,981,812 feas=True [292.0s]  (-0.40% vs v107 5,001,996)
+ prob_38 [pipeline]:     55,028,617 feas=True [292.0s]  (+0.00% vs v107 55,028,617)
+ prob_39 [DECODER ]:     18,206,225 feas=True [294.9s]  (-7.82% vs v107 19,749,907)
+ prob_40 [DECODER ]:      2,890,850 feas=True [298.7s]  (-3.71% vs v107 3,002,282)
+batch [33-40] wall=300s
+wrote /home/Yatsuiii/ogc2026/research/claude_decoder/witness_batch33.json

@@ -1,0 +1,54 @@
+macro   3/150  beam= 6 partial=360 elapsed=0.1s
+macro   6/150  beam= 6 partial=1,147 elapsed=0.4s
+macro   9/150  beam= 6 partial=1,162 elapsed=0.8s
+macro  12/150  beam= 6 partial=1,475 elapsed=1.2s
+macro  15/150  beam= 6 partial=2,568 elapsed=1.6s
+macro  18/150  beam= 6 partial=2,301 elapsed=2.1s
+macro  21/150  beam= 6 partial=3,432 elapsed=2.6s
+macro  24/150  beam= 6 partial=4,064 elapsed=3.2s
+macro  27/150  beam= 6 partial=5,729 elapsed=3.8s
+macro  30/150  beam= 6 partial=7,209 elapsed=4.4s
+macro  33/150  beam= 6 partial=15,350 elapsed=5.0s
+macro  36/150  beam= 6 partial=19,500 elapsed=5.7s
+macro  39/150  beam= 6 partial=44,468 elapsed=6.3s
+macro  42/150  beam= 6 partial=49,728 elapsed=6.8s
+macro  45/150  beam= 6 partial=85,380 elapsed=7.4s
+macro  48/150  beam= 6 partial=162,416 elapsed=8.1s
+macro  51/150  beam= 6 partial=358,260 elapsed=8.8s
+macro  54/150  beam= 6 partial=572,015 elapsed=9.5s
+macro  57/150  beam= 6 partial=754,401 elapsed=10.3s
+macro  60/150  beam= 6 partial=986,415 elapsed=11.2s
+macro  63/150  beam= 6 partial=1,156,887 elapsed=12.0s
+macro  66/150  beam= 6 partial=1,248,717 elapsed=12.9s
+macro  69/150  beam= 6 partial=1,593,776 elapsed=13.8s
+macro  72/150  beam= 6 partial=1,646,998 elapsed=14.7s
+macro  75/150  beam= 6 partial=1,835,745 elapsed=15.6s
+macro  78/150  beam= 6 partial=2,068,956 elapsed=16.5s
+macro  81/150  beam= 6 partial=2,476,760 elapsed=17.5s
+macro  84/150  beam= 6 partial=2,695,741 elapsed=18.5s
+macro  87/150  beam= 6 partial=3,234,810 elapsed=19.4s
+macro  90/150  beam= 6 partial=3,527,820 elapsed=20.3s
+macro  93/150  beam= 6 partial=3,913,029 elapsed=21.1s
+macro  96/150  beam= 6 partial=4,154,450 elapsed=22.1s
+macro  99/150  beam= 6 partial=4,509,456 elapsed=23.1s
+macro 102/150  beam= 6 partial=4,763,128 elapsed=24.3s
+macro 105/150  beam= 6 partial=5,060,531 elapsed=25.4s
+macro 108/150  beam= 6 partial=5,304,125 elapsed=26.5s
+macro 111/150  beam= 6 partial=5,737,964 elapsed=27.4s
+macro 114/150  beam= 6 partial=6,132,091 elapsed=28.3s
+macro 117/150  beam= 6 partial=6,508,965 elapsed=29.3s
+macro 120/150  beam= 6 partial=7,169,459 elapsed=30.3s
+macro 123/150  beam= 6 partial=7,811,926 elapsed=31.4s
+macro 126/150  beam= 6 partial=8,174,295 elapsed=32.7s
+macro 129/150  beam= 6 partial=8,768,225 elapsed=33.9s
+macro 132/150  beam= 6 partial=9,114,269 elapsed=35.1s
+macro 135/150  beam= 6 partial=9,764,650 elapsed=36.2s
+macro 138/150  beam= 6 partial=10,263,454 elapsed=37.4s
+macro 141/150  beam= 6 partial=10,903,588 elapsed=38.4s
+macro 144/150  beam= 6 partial=11,569,091 elapsed=39.6s
+macro 147/150  beam= 6 partial=12,313,252 elapsed=40.3s
+macro 150/150  beam= 6 partial=13,432,367 elapsed=40.6s
+pass 1 [B6/F8/C2/P2/L6/R1/E0/Oe] raw=13,432,364 polished=13,296,017 pass_time=47.3s best=13,296,017 [B6/F8/C2/P2/L6/R1/E0/Oe] elapsed=47.3s
+[Alg] Deep make-room: 1 bundle move(s) accepted
+SETTLE 13,296,017 -> 12,949,578 elapsed=79.8s
+out_v97fast110_p26: obj=12949578.0 Z1=921.0 Z2=705.0 Z3=4433.0 [80s fastslot=py] FEASIBLE

@@ -1,0 +1,57 @@
+{
+ "prob_15": {
+  "accepted": false,
+  "feasible": true,
+  "micro": true,
+  "nosolve": false,
+  "obj": 55576.0,
+  "sec": 276.0,
+  "z1": 0.0,
+  "z2": 3880,
+  "z3": 272.0
+ },
+ "prob_16": {
+  "accepted": false,
+  "feasible": true,
+  "micro": true,
+  "nosolve": false,
+  "obj": 70194.0,
+  "sec": 275.7,
+  "z1": 0.0,
+  "z2": 2787,
+  "z3": 423.0
+ },
+ "prob_3": {
+  "accepted": false,
+  "feasible": true,
+  "micro": true,
+  "nosolve": false,
+  "obj": 72090.0,
+  "sec": 262.7,
+  "z1": 0.0,
+  "z2": 1059,
+  "z3": 410.0
+ },
+ "prob_4": {
+  "accepted": false,
+  "feasible": true,
+  "micro": true,
+  "nosolve": false,
+  "obj": 46399.0,
+  "sec": 268.9,
+  "z1": 0.0,
+  "z2": 1657,
+  "z3": 174.0
+ },
+ "prob_5": {
+  "accepted": false,
+  "feasible": true,
+  "micro": true,
+  "nosolve": false,
+  "obj": 73613.0,
+  "sec": 281.1,
+  "z1": 0.0,
+  "z2": 1559,
+  "z3": 418.0
+ }
+}

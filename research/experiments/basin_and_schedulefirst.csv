@@ -1,0 +1,22 @@
+experiment,instance,free_engine_Z1,variant,variant_engine_Z1,delta_pct,note
+# basin_spread: vary ASSIGNMENT partition, engine to convergence (MAX_OUTER=3, budget 15)
+basin,prob_21,372,minmax_congestion,455,+22.3,free best
+basin,prob_21,372,interval_coloring,378,+1.6,free best
+basin,prob_9,26,interval_coloring,8,-69.2,master beats free (small-Z1 regime)
+basin,prob_9,26,random,15,-42.3,master beats free
+basin,prob_31,1245,minmax_congestion,1822,+46.3,free best (dense)
+basin,prob_27,3443,random,3521,+2.3,free best (dense)
+basin,prob_13,7,*,>=16,worse,free best
+basin,prob_5,0,*,>=0,tie,free already 0
+# schedule_first ORDER through engine (MAX_OUTER=3-6), free assignment, vs EDD/free
+order,prob_21,372,schedule_first,246,-34.0,wins
+order,prob_9,26,schedule_first,1,-96.2,wins
+order,prob_38,6909,schedule_first,6848,-0.9,wash (dense)
+order,prob_37,2723,schedule_first,2083,-23.5,wins (MAX_OUTER=6)
+order,prob_40,6663,schedule_first,6294,-5.5,wins (MAX_OUTER=6)
+order,prob_22,55,schedule_first,43,-21.8,wins (MAX_OUTER=6)
+order,prob_26,1861,schedule_first,1665,-10.5,wins
+order,prob_27,3531,schedule_first,3331,-5.7,wins
+order,prob_31,1245,schedule_first,1277,+2.6,~tie
+order,prob_13,7,schedule_first,10,+43,loss (small)
+# keep-best multistart {edd, schedule_first, release}: beat free on 5/8, monotone, never regresses

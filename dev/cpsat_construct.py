@@ -82,13 +82,27 @@ def _seq_fallback(window, blocks_data, bays, placed):
                        "orient_idx": oi, "entry": entry, "exit": exit_t}
 
 
-def construct(prob_info, budget, win=10, cands=12, cpsat_t=15.0):
-    """Build a full solution by rolling CP-SAT over release-ordered windows. Returns (solution,
-    stats) where stats = (n_windows, n_cpsat, n_fallback)."""
+def construct(prob_info, budget, win=10, cands=12, cpsat_t=15.0, order_mode="release"):
+    """Build a full solution by rolling CP-SAT over ordered windows. Returns (solution,
+    stats) where stats = (n_windows, n_cpsat, n_fallback).
+
+    order_mode="release": strict release-time batching (the original, MYOPIC baseline --
+    a block with a tight deadline that releases slightly after its neighbors gets stuck
+    behind them with no chance to reserve space/position early).
+    order_mode="edd": earliest-due-date-adjusted (due_date - processing_time), the standard
+    tardiness-minimizing dispatch heuristic. Window ORDER only controls which blocks get
+    position priority (become "frozen" obstacles first) -- the CP-SAT model still enforces
+    entry_time >= release_time regardless of batching order, so this is a pure re-prioritization,
+    not a correctness change."""
     bd = prob_info["blocks"]
     n = len(bd)
     bays = [Bay.from_dict(d, i) for i, d in enumerate(prob_info["bays"])]
-    order = sorted(range(n), key=lambda i: bd[i]["release_time"])
+    if order_mode == "edd":
+        order = sorted(range(n),
+                       key=lambda i: (bd[i]["due_date"] - bd[i]["processing_time"],
+                                      bd[i]["release_time"]))
+    else:
+        order = sorted(range(n), key=lambda i: bd[i]["release_time"])
     horizon = max(b["due_date"] for b in bd) + sum(b["processing_time"] for b in bd)
     placed: dict = {}
     deadline = time.monotonic() + budget

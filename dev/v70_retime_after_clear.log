@@ -1,0 +1,9 @@
+prob_14 incumbent (240s pipeline): obj=115333 z1=1 [174s]
+prob_14 after tardy_clear: obj=115333 z1=1 [12s]
+prob_14 retime error: 'entry_time'
+prob_22 incumbent (240s pipeline): obj=1142838 z1=18 [236s]
+prob_22 after tardy_clear: obj=1142838 z1=18 [88s]
+prob_22 retime error: 'entry_time'
+prob_29 incumbent (240s pipeline): obj=672345 z1=0 [236s]
+prob_29: incumbent already Z1=0, skipping (not this class this roll)
+=== RETIME-AFTER-CLEAR DONE ===

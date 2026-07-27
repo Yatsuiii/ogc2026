@@ -1,0 +1,5 @@
+small_p26_n50 A(pipeline 60s): obj=100788 Z1=0 tiebreak=100788 (floor 32851) feasible=True
+small_p26_n50 B(floor-realized): off_target=4/50 obj=6370365 Z1=473
+small_p26_n50 C(floor-settled): obj=156353 Z1=0 tiebreak=156353 (floor 32851) feasible=True
+small_p26_n50 force-floor: 0/50 blocks CANNOT fit their floor bay at all
+small_p26_n50 FLOOR VERDICT: INFEASIBLE (no on-time floor packing found)

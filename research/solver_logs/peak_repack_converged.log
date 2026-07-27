@@ -1,0 +1,7 @@
+prob_38   Z1=6198 probed=10 joint-packable-with-tardy-block=10 detail=[(140, 26, 'OK'), (204, 22, 'OK'), (199, 22, 'OK'), (135, 21, 'OK'), (11, 10, 'OK'), (166, 16, 'OK'), (9, 16, 'OK'), (188, 11, 'OK'), (176, 11, 'OK'), (211, 15, 'OK')]
+prob_27   Z1=3408 probed=10 joint-packable-with-tardy-block=10 detail=[(119, 13, 'OK'), (124, 22, 'OK'), (66, 22, 'OK'), (33, 22, 'OK'), (110, 23, 'OK'), (47, 22, 'OK'), (121, 9, 'OK'), (113, 9, 'OK'), (95, 22, 'OK'), (112, 20, 'OK')]
+prob_31   Z1=1217 probed=10 joint-packable-with-tardy-block=10 detail=[(139, 8, 'OK'), (24, 8, 'OK'), (19, 11, 'OK'), (43, 15, 'OK'), (25, 20, 'OK'), (64, 18, 'OK'), (70, 18, 'OK'), (7, 18, 'OK'), (142, 21, 'OK'), (104, 16, 'OK')]
+prob_40   Z1=6755 probed=10 joint-packable-with-tardy-block=9 detail=[(203, 18, 'OK'), (246, 8, 'OK'), (211, 8, 'OK'), (236, 12, 'OK'), (102, 19, 'OK'), (145, 18, 'OK'), (221, 8, 'no'), (90, 9, 'OK'), (16, 15, 'OK'), (158, 12, 'OK')]
+prob_21   Z1=372 probed=10 joint-packable-with-tardy-block=10 detail=[(21, 11, 'OK'), (23, 12, 'OK'), (18, 10, 'OK'), (0, 12, 'OK'), (77, 10, 'OK'), (68, 12, 'OK'), (28, 10, 'OK'), (69, 10, 'OK'), (90, 11, 'OK'), (4, 13, 'OK')]
+
+TOTAL: 49/50 peak windows admit a joint exact re-pack including the tardy block (crane ignored = optimistic bound)

@@ -1,0 +1,21 @@
+{
+  "instance": "prob_27",
+  "budget_s": 10.0,
+  "seed": 1,
+  "future_w": 0.0,
+  "best_cost": 41503696.0,
+  "feasible": true,
+  "evals": 180,
+  "accepts": 17,
+  "evals_per_sec": 18.0,
+  "cache": {
+    "decode_calls": 186,
+    "parent_resume_hits": 178,
+    "global_resume_hits": 0,
+    "resume_blocks_avg": 65.11827956989248,
+    "resume_fraction_avg": 0.43412186379928314,
+    "cache_size": 411,
+    "global_store_count": 419
+  },
+  "checkpoints": []
+}

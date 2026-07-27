@@ -1,0 +1,4 @@
+# instance=prob_32 blocks=200 bays=3 weights={'w1': 3333, 'w2': 5, 'w3': 600}
+# crit_weights={'slack': 3.0, 'geom': 1.0, 'crane': 1.0, 'work': 0.5, 'pref': 0.5} tie=latest pos_cap=12
+frac=0.50 tie=latest   obj=    25,570,528 Z1=   7001 Z2=   5879 Z3=   3678 | resv=100 ontime= 82.0% placed=200/200 53.84s
+# wrote best (frac=0.50, obj=25,570,528) -> seed_f50.json

@@ -1,0 +1,225 @@
+[Greedy] Instance : prob_17
+[Greedy] Bays     : 4  |  Blocks : 300  |  Timelimit : 120.6s
+[Greedy] Weights  : w1=9697  w2=4  w3=133
+[Greedy] --------------------------------------------------------
+[Greedy]   bay[0]  117x17
+[Greedy]   bay[1]  174x28
+[Greedy]   bay[2]  100x24
+[Greedy]   bay[3]  62x18
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 1 : EDD greedy placement ...
+[Greedy]     30/300  block235  -> bay1 (54,6) oi=4  t=[14,23)  loads=[b0=957 b1=700 b2=623 b3=370]  fallback=0  0.1s
+[Greedy]     60/300  block144  -> bay2 (34,8) oi=4  t=[30,37)  loads=[b0=1311 b1=1864 b2=1135 b3=939]  fallback=0  0.2s
+[Greedy]     90/300  block248  -> bay2 (0,5) oi=4  t=[41,48)  loads=[b0=1938 b1=2401 b2=1706 b3=1358]  fallback=0  0.4s
+[Greedy]    120/300  block127  -> bay1 (0,0) oi=6  t=[55,63)  loads=[b0=2691 b1=3753 b2=2595 b3=1673]  fallback=0  0.5s
+[Greedy]    150/300  block240  -> bay3 (18,12) oi=4  t=[64,73)  loads=[b0=3568 b1=3935 b2=3250 b3=2157]  fallback=0  0.7s
+[Greedy]    180/300  block212  -> bay0 (32,13) oi=4  t=[74,83)  loads=[b0=4105 b1=4122 b2=4275 b3=2547]  fallback=0  0.8s
+[Greedy]    210/300  block161  -> bay2 (94,8) oi=0  t=[88,97)  loads=[b0=4540 b1=4636 b2=5418 b3=2795]  fallback=0  1.0s
+[Greedy]    240/300  block48   -> bay2 (19,17) oi=3  t=[107,115)  loads=[b0=5171 b1=5003 b2=7040 b3=3202]  fallback=0  1.2s
+[Greedy]    270/300  block181  -> bay1 (1,0) oi=6  t=[125,131)  loads=[b0=5704 b1=5441 b2=7317 b3=3532]  fallback=0  1.3s
+[Greedy]    300/300  block174  -> bay2 (39,0) oi=0  t=[133,144)  loads=[b0=6542 b1=6432 b2=8175 b3=3742]  fallback=0  1.7s
+[Greedy] Phase 1 done  |  placed=300  bay0=6542  bay1=6432  bay2=8175  bay3=3742  elapsed=1.70s
+[Greedy] --------------------------------------------------------
+[Greedy] Phase 2 : repair  mode=greedy
+[Greedy] Repair pass 1: 1 violation(s)  stage=2  elapsed=1.7s
+[Greedy]   repair   1/1  block156  [time]  bay1 (77,0)  N/A -> [77,84)  elapsed=1.8s
+[Greedy] Repair pass 2: 4 violation(s)  stage=3  elapsed=1.8s
+[Greedy]   repair   1/3  block190  [time]  bay2 (80,8)  N/A -> [5,15)  elapsed=2.0s
+[Greedy]   repair   2/3  block40   [time]  bay2 (71,18)  N/A -> [38,43)  elapsed=2.1s
+[Greedy]   repair   3/3  block49   [time]  bay0 (38,3)  N/A -> [38,44)  elapsed=2.4s
+[Greedy] Repair done  |  feasible  obj=147576  elapsed=2.4s
+[Greedy] --------------------------------------------------------
+[Greedy] Done  |  assigned=300/300  elapsed=2.44s
+[Greedy] Objective : 147576  (obj1=1.0  obj2=5376.0  obj3=875.0)
+macro   3/300  beam= 6 partial=146 elapsed=0.1s
+macro   6/300  beam= 6 partial=621 elapsed=0.4s
+macro   9/300  beam= 6 partial=2,223 elapsed=0.8s
+macro  12/300  beam= 6 partial=1,859 elapsed=1.2s
+macro  15/300  beam= 6 partial=2,134 elapsed=1.5s
+macro  18/300  beam= 6 partial=2,145 elapsed=2.0s
+macro  21/300  beam= 6 partial=3,008 elapsed=2.5s
+macro  24/300  beam= 6 partial=3,008 elapsed=3.0s
+macro  27/300  beam= 6 partial=2,973 elapsed=3.6s
+macro  30/300  beam= 6 partial=2,117 elapsed=4.2s
+macro  33/300  beam= 6 partial=2,424 elapsed=4.8s
+macro  36/300  beam= 6 partial=3,514 elapsed=5.4s
+macro  39/300  beam= 6 partial=3,514 elapsed=6.0s
+macro  42/300  beam= 6 partial=4,824 elapsed=6.6s
+macro  45/300  beam= 6 partial=4,730 elapsed=7.2s
+macro  48/300  beam= 6 partial=5,102 elapsed=7.8s
+macro  51/300  beam= 6 partial=5,651 elapsed=8.4s
+macro  54/300  beam= 6 partial=6,480 elapsed=9.0s
+macro  57/300  beam= 6 partial=6,482 elapsed=9.8s
+macro  60/300  beam= 6 partial=6,348 elapsed=10.6s
+macro  63/300  beam= 6 partial=6,864 elapsed=11.3s
+macro  66/300  beam= 6 partial=6,564 elapsed=11.9s
+macro  69/300  beam= 6 partial=6,564 elapsed=12.6s
+macro  72/300  beam= 6 partial=7,750 elapsed=13.2s
+macro  75/300  beam= 6 partial=11,956 elapsed=13.9s
+macro  78/300  beam= 6 partial=12,848 elapsed=14.6s
+macro  81/300  beam= 6 partial=13,245 elapsed=15.4s
+macro  84/300  beam= 6 partial=13,757 elapsed=16.1s
+macro  87/300  beam= 6 partial=14,553 elapsed=16.9s
+macro  90/300  beam= 6 partial=15,647 elapsed=17.8s
+macro  93/300  beam= 6 partial=15,575 elapsed=18.7s
+macro  96/300  beam= 6 partial=14,824 elapsed=19.5s
+macro  99/300  beam= 6 partial=16,424 elapsed=20.2s
+macro 102/300  beam= 6 partial=17,484 elapsed=20.9s
+macro 105/300  beam= 6 partial=17,411 elapsed=21.6s
+macro 108/300  beam= 6 partial=17,967 elapsed=22.2s
+macro 111/300  beam= 6 partial=18,077 elapsed=23.0s
+macro 114/300  beam= 6 partial=18,662 elapsed=23.7s
+macro 117/300  beam= 6 partial=24,312 elapsed=24.5s
+macro 120/300  beam= 6 partial=24,761 elapsed=25.3s
+macro 123/300  beam= 6 partial=25,075 elapsed=26.0s
+macro 126/300  beam= 6 partial=25,910 elapsed=26.8s
+macro 129/300  beam= 6 partial=34,237 elapsed=27.7s
+macro 132/300  beam= 6 partial=35,432 elapsed=28.5s
+macro 135/300  beam= 6 partial=44,858 elapsed=29.4s
+macro 138/300  beam= 6 partial=44,858 elapsed=30.3s
+macro 141/300  beam= 6 partial=45,401 elapsed=31.2s
+macro 144/300  beam= 6 partial=46,048 elapsed=32.2s
+macro 147/300  beam= 6 partial=46,031 elapsed=33.3s
+macro 150/300  beam= 6 partial=46,812 elapsed=34.5s
+macro 153/300  beam= 6 partial=47,714 elapsed=35.5s
+macro 156/300  beam= 6 partial=47,703 elapsed=36.5s
+macro 159/300  beam= 6 partial=49,479 elapsed=37.4s
+macro 162/300  beam= 6 partial=49,479 elapsed=38.4s
+macro 165/300  beam= 6 partial=49,432 elapsed=39.2s
+macro 168/300  beam= 6 partial=50,362 elapsed=40.2s
+macro 171/300  beam= 6 partial=51,035 elapsed=41.1s
+macro 174/300  beam= 6 partial=50,988 elapsed=42.1s
+macro 177/300  beam= 6 partial=50,499 elapsed=43.1s
+macro 180/300  beam= 6 partial=56,883 elapsed=44.1s
+macro 183/300  beam= 6 partial=56,870 elapsed=45.2s
+macro 186/300  beam= 6 partial=56,870 elapsed=46.2s
+macro 189/300  beam= 6 partial=56,761 elapsed=47.2s
+macro 192/300  beam= 6 partial=57,375 elapsed=48.4s
+macro 195/300  beam= 6 partial=58,673 elapsed=49.5s
+macro 198/300  beam= 6 partial=61,282 elapsed=50.5s
+macro 201/300  beam= 6 partial=61,246 elapsed=51.5s
+macro 204/300  beam= 6 partial=61,180 elapsed=52.6s
+macro 207/300  beam= 6 partial=61,020 elapsed=53.7s
+macro 210/300  beam= 6 partial=61,552 elapsed=54.9s
+macro 213/300  beam= 6 partial=61,308 elapsed=56.1s
+macro 214/300  beam= 1 partial=90,011 elapsed=56.1s
+macro 215/300  beam= 1 partial=89,998 elapsed=56.2s
+macro 216/300  beam= 1 partial=90,667 elapsed=56.2s
+macro 217/300  beam= 1 partial=90,667 elapsed=56.2s
+macro 218/300  beam= 1 partial=90,667 elapsed=56.2s
+macro 219/300  beam= 1 partial=90,667 elapsed=56.2s
+macro 220/300  beam= 1 partial=90,667 elapsed=56.3s
+macro 221/300  beam= 1 partial=90,667 elapsed=56.3s
+macro 222/300  beam= 1 partial=90,572 elapsed=56.3s
+macro 223/300  beam= 1 partial=90,414 elapsed=56.3s
+macro 224/300  beam= 1 partial=90,414 elapsed=56.3s
+macro 225/300  beam= 1 partial=90,414 elapsed=56.4s
+macro 226/300  beam= 1 partial=91,827 elapsed=56.4s
+macro 227/300  beam= 1 partial=91,827 elapsed=56.4s
+macro 228/300  beam= 1 partial=92,887 elapsed=56.4s
+macro 229/300  beam= 1 partial=96,877 elapsed=56.4s
+macro 230/300  beam= 1 partial=96,877 elapsed=56.5s
+macro 231/300  beam= 1 partial=97,370 elapsed=56.5s
+macro 232/300  beam= 1 partial=97,370 elapsed=56.5s
+macro 233/300  beam= 1 partial=97,370 elapsed=56.5s
+macro 234/300  beam= 1 partial=97,370 elapsed=56.6s
+macro 235/300  beam= 1 partial=97,593 elapsed=56.6s
+macro 236/300  beam= 1 partial=97,593 elapsed=56.6s
+macro 237/300  beam= 1 partial=97,993 elapsed=56.6s
+macro 238/300  beam= 1 partial=97,814 elapsed=56.7s
+macro 239/300  beam= 1 partial=97,814 elapsed=56.7s
+macro 240/300  beam= 1 partial=97,814 elapsed=56.7s
+macro 241/300  beam= 1 partial=97,814 elapsed=56.7s
+macro 242/300  beam= 1 partial=97,814 elapsed=56.7s
+macro 243/300  beam= 1 partial=97,814 elapsed=56.8s
+macro 244/300  beam= 1 partial=98,214 elapsed=56.8s
+macro 245/300  beam= 1 partial=98,214 elapsed=56.8s
+macro 246/300  beam= 1 partial=98,108 elapsed=56.8s
+macro 247/300  beam= 1 partial=98,247 elapsed=56.8s
+macro 248/300  beam= 1 partial=98,173 elapsed=56.9s
+macro 249/300  beam= 1 partial=97,955 elapsed=56.9s
+macro 250/300  beam= 1 partial=98,160 elapsed=56.9s
+macro 251/300  beam= 1 partial=98,073 elapsed=56.9s
+macro 252/300  beam= 1 partial=98,073 elapsed=56.9s
+macro 253/300  beam= 1 partial=98,073 elapsed=57.0s
+macro 254/300  beam= 1 partial=98,463 elapsed=57.0s
+macro 255/300  beam= 1 partial=98,463 elapsed=57.0s
+macro 256/300  beam= 1 partial=98,510 elapsed=57.0s
+macro 257/300  beam= 1 partial=99,532 elapsed=57.1s
+macro 258/300  beam= 1 partial=99,341 elapsed=57.1s
+macro 259/300  beam= 1 partial=99,200 elapsed=57.1s
+macro 260/300  beam= 1 partial=99,200 elapsed=57.1s
+macro 261/300  beam= 1 partial=99,145 elapsed=57.2s
+macro 262/300  beam= 1 partial=99,145 elapsed=57.2s
+macro 263/300  beam= 1 partial=99,136 elapsed=57.2s
+macro 264/300  beam= 1 partial=99,136 elapsed=57.2s
+macro 265/300  beam= 1 partial=99,098 elapsed=57.3s
+macro 266/300  beam= 1 partial=99,098 elapsed=57.3s
+macro 267/300  beam= 1 partial=99,098 elapsed=57.3s
+macro 268/300  beam= 1 partial=99,739 elapsed=57.3s
+macro 269/300  beam= 1 partial=99,963 elapsed=57.4s
+macro 270/300  beam= 1 partial=99,912 elapsed=57.5s
+macro 271/300  beam= 1 partial=99,912 elapsed=57.5s
+macro 272/300  beam= 1 partial=99,912 elapsed=57.6s
+macro 273/300  beam= 1 partial=99,912 elapsed=57.6s
+macro 274/300  beam= 1 partial=99,912 elapsed=57.6s
+macro 275/300  beam= 1 partial=99,912 elapsed=57.7s
+macro 276/300  beam= 1 partial=99,799 elapsed=57.7s
+macro 277/300  beam= 1 partial=99,799 elapsed=57.7s
+macro 278/300  beam= 1 partial=99,515 elapsed=57.7s
+macro 279/300  beam= 1 partial=99,432 elapsed=57.8s
+macro 280/300  beam= 1 partial=98,274 elapsed=57.8s
+macro 281/300  beam= 1 partial=98,274 elapsed=57.8s
+macro 282/300  beam= 1 partial=98,274 elapsed=57.9s
+macro 283/300  beam= 1 partial=98,274 elapsed=57.9s
+macro 284/300  beam= 1 partial=98,850 elapsed=57.9s
+macro 285/300  beam= 1 partial=98,752 elapsed=57.9s
+macro 286/300  beam= 1 partial=98,752 elapsed=58.0s
+macro 287/300  beam= 1 partial=99,078 elapsed=58.0s
+macro 288/300  beam= 1 partial=99,078 elapsed=58.0s
+macro 289/300  beam= 1 partial=99,542 elapsed=58.0s
+macro 290/300  beam= 1 partial=99,542 elapsed=58.0s
+macro 291/300  beam= 1 partial=100,128 elapsed=58.0s
+macro 292/300  beam= 1 partial=101,430 elapsed=58.0s
+macro 293/300  beam= 1 partial=101,430 elapsed=58.0s
+macro 294/300  beam= 1 partial=101,430 elapsed=58.1s
+macro 295/300  beam= 1 partial=101,430 elapsed=58.1s
+macro 296/300  beam= 1 partial=101,430 elapsed=58.1s
+macro 297/300  beam= 1 partial=101,157 elapsed=58.1s
+macro 298/300  beam= 1 partial=101,055 elapsed=58.1s
+macro 299/300  beam= 1 partial=101,055 elapsed=58.1s
+macro 300/300  beam= 1 partial=101,055 elapsed=58.1s
+[Alg] Phase 1: reusing precomputed feasible baseline.
+[Alg] Baseline: obj=147576.00  (Z1=1.0 Z2=5376.0 Z3=875.0)  elapsed=0.1s
+[Alg] Phase 1.5: Gurobi bay assignment (10s) ...
+[Alg] Gurobi failed (Model too large for size-limited license; visit https://gurobi.com/unrestricted for more information) -- skipping.
+[Alg] Phase 2: reinsertion engine (226.6s budget) ...
+[Alg] Engine accepted: obj=78082.00  (Z1=0.0 Z2=4824.0 Z3=442.0)
+[Alg] Phase 4: restarts (220.7s budget) ...
+[diag] p4 it=0 used=26.0s rem=194.7s -> obj=142352.0 vs best=78082
+[diag] p4 it=1 used=12.3s rem=182.4s -> obj=105024.0 vs best=78082
+[diag] p4 it=2 used=5.8s rem=176.5s -> obj=161484.0 vs best=78082
+[diag] p4 it=3 used=5.3s rem=171.2s -> obj=108985.0 vs best=78082
+[diag] p4 it=4 used=4.8s rem=166.4s -> obj=108985.0 vs best=78082
+[Alg] Restart variant: Z1=0 tiebreak reassignment seed ...
+[diag] p4 it=5 used=5.7s rem=160.7s -> obj=123867.0 vs best=78082
+[diag] p4 it=6 used=6.6s rem=154.1s -> obj=80630.0 vs best=78082
+[diag] p4 it=7 used=4.8s rem=149.2s -> obj=99963.0 vs best=78082
+[diag] p4 it=8 used=5.1s rem=144.1s -> obj=102160.0 vs best=78082
+[diag] p4 it=9 used=5.2s rem=139.0s -> obj=103646.0 vs best=78082
+[diag] p4 it=10 used=5.1s rem=133.9s -> obj=95815.0 vs best=78082
+[diag] p4 it=11 used=6.0s rem=127.9s -> obj=87783.0 vs best=78082
+[diag] p4 it=12 used=7.2s rem=120.7s -> obj=80630.0 vs best=78082
+[diag] p4 it=13 used=11.3s rem=109.4s -> obj=81724.0 vs best=78082
+[diag] p4 it=14 used=10.7s rem=98.7s -> obj=80630.0 vs best=78082
+[diag] p4 it=15 used=6.5s rem=92.3s -> obj=85589.0 vs best=78082
+[diag] p4 it=16 used=9.1s rem=83.2s -> obj=101391.0 vs best=78082
+[diag] p4 it=17 used=8.5s rem=74.6s -> obj=84333.0 vs best=78082
+[diag] p4 it=18 used=9.0s rem=65.7s -> obj=84419.0 vs best=78082
+[diag] p4 it=19 used=8.7s rem=57.0s -> obj=95519.0 vs best=78082
+[diag] p4 it=20 used=9.1s rem=47.8s -> obj=88265.0 vs best=78082
+[diag] p4 it=21 used=9.6s rem=38.3s -> obj=97411.0 vs best=78082
+[diag] p4 it=22 used=15.5s rem=22.8s -> obj=80630.0 vs best=78082
+[diag] p4 it=23 used=14.4s rem=8.4s -> obj=90936.0 vs best=78082
+[diag] p4 it=24 used=8.6s rem=-0.2s -> obj=97263.0 vs best=78082
+[Alg] Done  obj=78082.00  elapsed=227.01s

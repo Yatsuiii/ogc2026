@@ -1,0 +1,10 @@
+=== v69 construct probe prob_26 (150 blocks, 3 bays)  BC=90 BP=90 win=10 cands=12 cpsat_t=15 ===
+  [release construct 53s: 15 windows, 15 via CP-SAT, 0 fallback]
+  A1 release-construct (raw)  : obj=     256341179  Z1=19150 Z2=3697 Z3=6589
+  A2 release-construct + engine: obj=      18901941  Z1=1371 Z2=114 Z3=4144
+  [edd construct 57s: 15 windows, 15 via CP-SAT, 0 fallback]
+  A1 edd-construct (raw)      : obj=     260573292  Z1=19467 Z2=4383 Z3=6594
+  A2 edd-construct + engine   : obj=      21624434  Z1=1566 Z2=608 Z3=4938
+  [pipeline 172s]
+  C current-pipeline 180s     : obj=      16149137  Z1=1155 Z2=146 Z3=4990
+=== CONSTRUCT PROBE DONE ===
