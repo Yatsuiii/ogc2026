@@ -2,17 +2,25 @@ __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+.ruff_cache/
 *.egg-info/
 dist/
 build/
 .venv/
 venv/
+.venv_mip/
+.claude/
+.DS_Store
+*.log
+*.pstats
+*.tmp
 solution.png
-*.png
-*.pdf
+OGC2026_interim_report.pdf
 
 # Instance JSON datasets (113M) — test data, not source/methods
 dev/instances/
 dev/instances2/
 dev/training_instances/
 dev/results/
+research/graphs/
+research/heatmaps/
