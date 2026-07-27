@@ -7,7 +7,7 @@ checker. Use identical A/B submission paths to estimate the false-positive
 noise floor of the evaluation protocol.
 
 Example:
-    python3 dev/paired_eval.py submission_v39 submission_v39 \
+    python3 dev/paired_eval.py archive/submissions/submission_v39 archive/submissions/submission_v39 \
         dev/results/r02_v39_aa_60.json 60 3
 """
 

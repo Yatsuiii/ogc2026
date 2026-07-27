@@ -15,7 +15,7 @@ import sys
 import time
 
 ROOT = "/home/Yatsuiii/ogc2026"
-SUB = os.path.join(ROOT, "submission_claude_v107_work")
+SUB = os.path.join(ROOT, "archive/workspaces/submission_claude_v107_work")
 sys.path.insert(0, SUB)
 
 import cp_retime  # noqa: E402

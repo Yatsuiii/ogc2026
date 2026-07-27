@@ -269,7 +269,7 @@ This makes safety structural rather than empirical-per-instance:
   at a minimum ~20-30s so it can still produce a feasible fallback, never
   zero).
 
-## Integration built (`submission_claude_decoder_work/`, fresh v107 extraction)
+## Integration built (`archive/workspaces/submission_claude_decoder_work/`, fresh v107 extraction)
 
 `_order_decoder.py` / `_order_search.py`: trimmed copies of the research
 decoder/search modules (dropped disk I/O, CLI entry points, and file-writing
@@ -455,7 +455,7 @@ immaterial to the promotion decision given their small absolute size and
 the fact the aggregate result is dominated by the eleven large confirmed
 wins.
 
-## PROMOTED: `submission_v110_decoder.zip`
+## PROMOTED: `archive/artifacts/submission_v110_decoder.zip`
 
 sha256 `4cb9b8015f1c6996bd13d3f83e1e515cdc6291196f1c2590b76d298e16c4dbb3`.
 Diff vs v107: two new files (`_order_decoder.py`, `_order_search.py`),

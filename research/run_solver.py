@@ -6,7 +6,7 @@ Ground-truth solver runner. Produces, per instance:
 
 Two engines:
   baseline -- ogc2026/baseline/baseline_greedy.greedyalgorithm  (constructor only)
-  current  -- submission_v26/myalgorithm.algorithm              (full pipeline)
+  current  -- archive/submissions/submission_v26/myalgorithm.algorithm              (full pipeline)
 
 Usage:
   python run_solver.py baseline <timelimit> prob_1 prob_2 ...
@@ -27,7 +27,7 @@ OUT = os.path.join(os.path.dirname(__file__), "solver_logs")
 os.makedirs(OUT, exist_ok=True)
 
 BASELINE_DIR = os.path.join(ROOT, "ogc2026", "baseline")
-CURRENT_DIR = os.path.join(ROOT, "submission_v26")
+CURRENT_DIR = os.path.join(ROOT, "archive/submissions/submission_v26")
 
 
 def _load_module(path, name, extra_syspath):

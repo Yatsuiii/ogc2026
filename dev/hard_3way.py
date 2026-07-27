@@ -14,7 +14,7 @@ from io import StringIO
 T = float(os.environ.get("T", "180"))
 REPS = int(os.environ.get("REPS", "1"))
 INSTS = os.environ.get("INSTS", "38,40,31").split(",")
-VERSIONS = [("v15", "submission"), ("v16", "submission_v16"), ("v17", "submission_v17")]
+VERSIONS = [("v15", "submission"), ("v16", "archive/submissions/submission_v16"), ("v17", "archive/submissions/submission_v17")]
 
 
 def run(subdir, prob, T):

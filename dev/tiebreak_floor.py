@@ -12,7 +12,7 @@ Read per instance:
   shipped >> floor  -> headroom EXISTS in principle; worth a feasibility-gated reach toward the MIP
                        target (the real test, since the floor ignores geometry/Z1).
 
-Env: INST(2), DIR(instances), SUB(submission_v26), T(40 pipeline budget), MIPT(30). Run: python dev/tiebreak_floor.py
+Env: INST(2), DIR(instances), SUB(archive/submissions/submission_v26), T(40 pipeline budget), MIPT(30). Run: python dev/tiebreak_floor.py
 """
 import json
 import os
@@ -27,7 +27,7 @@ from gurobipy import GRB
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.environ.get("INST", "2")
 DIR = os.environ.get("DIR", os.path.join(HERE, "instances"))
-SUB = os.environ.get("SUB", "submission_v26")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v26")
 T = float(os.environ.get("T", "40"))
 MIPT = float(os.environ.get("MIPT", "30"))
 

@@ -1,6 +1,6 @@
 """Stage 2 population probe: race genuinely diverse full constructors against v95's own
 EDD-greedy construction, all under equal settlement, to see whether any family reaches a
-better basin than v95's own. See submission_v96_population/constructors.py for what makes
+better basin than v95's own. See archive/submissions/submission_v96_population/constructors.py for what makes
 each family structurally different (not just seed/sort noise on the same rule).
 
 Protocol:
@@ -23,7 +23,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.abspath("submission_v96_population"))
+sys.path.insert(0, os.path.abspath("archive/submissions/submission_v96_population"))
 import baseline_greedy as bg  # noqa: E402
 import myalgorithm as S  # noqa: E402
 import constructors as C  # noqa: E402

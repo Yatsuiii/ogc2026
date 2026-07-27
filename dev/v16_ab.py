@@ -27,7 +27,7 @@ def run(subdir):
     return r["objective"], r["feasible"]
 V15=[]; V16=[]
 for i in range(REPS):
-    o,fo=run("submission"); n,fn=run("submission_v16")
+    o,fo=run("submission"); n,fn=run("archive/submissions/submission_v16")
     assert fo and fn, f"INFEASIBLE v15={fo} v16={fn}"
     V15.append(o); V16.append(n)
 def st(xs): return f"median={statistics.median(xs):.0f} min={min(xs):.0f} max={max(xs):.0f}"

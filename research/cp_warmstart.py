@@ -13,7 +13,7 @@ import time
 from ogc_lib import ROOT, load
 from cp_bay import solve_bay
 
-SUB = os.path.join(ROOT, "submission_v26")
+SUB = os.path.join(ROOT, "archive/submissions/submission_v26")
 if SUB not in sys.path:
     sys.path.insert(0, SUB)
 with contextlib.redirect_stdout(io.StringIO()):

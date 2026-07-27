@@ -38,7 +38,7 @@ from the existing arms. In particular, it must not run on prob_26.
 ## v116 integration
 
 The neighborhood is wired into v110's existing decoder arm in
-`submission_v116_freshorder_work/`. It is enabled only when the decoded legacy
+`archive/workspaces/submission_v116_freshorder_work/`. It is enabled only when the decoded legacy
 schedule-first ordering is distinct from the six active seeds and costs less than
 99% of the best seed. Otherwise the original v110 mutation function is called with
 the original RNG stream.
@@ -50,4 +50,4 @@ the original RNG stream.
 
 The prob_31 result is checker-feasible and improves v110's recorded 10,845,757 by
 1,312,026 (12.1%). The clean root-level artifact is
-`submission_v116_freshorder.zip`.
+`archive/artifacts/submission_v116_freshorder.zip`.

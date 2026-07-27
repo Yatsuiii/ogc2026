@@ -64,7 +64,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SUB = os.path.join(os.path.dirname(ROOT), "..", "submission_v102_router_work")
+SUB = os.path.join(os.path.dirname(ROOT), "..", "archive/workspaces/submission_v102_router_work")
 SUB = os.path.abspath(SUB)
 sys.path.insert(0, SUB)
 

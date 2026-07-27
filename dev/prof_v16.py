@@ -3,7 +3,7 @@ stale now that bounding_rect is memoized. Picks the real v17 target from current
 import json, os, sys, time, cProfile, pstats, io, importlib.util
 from contextlib import redirect_stdout
 from io import StringIO
-sub="submission_v16"; sys.path.insert(0, sub)
+sub="archive/submissions/submission_v16"; sys.path.insert(0, sub)
 spec=importlib.util.spec_from_file_location("myalgorithm", f"{sub}/myalgorithm.py")
 M=importlib.util.module_from_spec(spec); sys.modules["myalgorithm"]=M; spec.loader.exec_module(M)
 import utils

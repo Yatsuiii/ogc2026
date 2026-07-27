@@ -19,7 +19,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.abspath("submission_v96_population"))
+sys.path.insert(0, os.path.abspath("archive/submissions/submission_v96_population"))
 import myalgorithm as S  # noqa: E402
 import constructors as C  # noqa: E402
 

@@ -51,7 +51,7 @@ import re
 import sys
 import time
 
-sys.path.insert(0, os.path.abspath("submission_v95_dense_split15"))
+sys.path.insert(0, os.path.abspath("archive/submissions/submission_v95_dense_split15"))
 import baseline_greedy as bg  # noqa: E402
 import cpsat_repair as CR  # noqa: E402
 import full_cpsat as FC  # noqa: E402

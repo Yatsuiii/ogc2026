@@ -18,7 +18,7 @@ Read: B < A by a real margin on any dense instance -> the temporal axis is alive
 integrate as a Phase-4 keep-best restart variant and run the full-40 gate. B >= A
 everywhere -> the axis is dead at construction level; report and stop.
 
-Env: INST (comma list, default 26,38,40), DIR (instances2), SUB (submission_v61),
+Env: INST (comma list, default 26,38,40), DIR (instances2), SUB (archive/submissions/submission_v61),
      T (engine settle seconds, 120), ALPHA (1.0), MARGIN (2.0).
 Run: python dev/jit_probe.py
 """
@@ -33,7 +33,7 @@ from contextlib import redirect_stdout
 HERE = os.path.dirname(os.path.abspath(__file__))
 INSTS = os.environ.get("INST", "26,38,40").split(",")
 DIR = os.environ.get("DIR", os.path.join(HERE, "instances2"))
-SUB = os.environ.get("SUB", "submission_v61")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v61")
 T = float(os.environ.get("T", "120"))
 ALPHA = float(os.environ.get("ALPHA", "1.0"))
 MARGIN = float(os.environ.get("MARGIN", "2.0"))

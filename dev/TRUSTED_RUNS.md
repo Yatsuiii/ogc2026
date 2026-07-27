@@ -2,24 +2,24 @@
 
 Canonical base from now on:
 
-- `submission_v81.zip` - server-best artifact supplied on 2026-07-13.
-- `submission_v81/` - clean extracted working tree from that zip.
+- `archive/artifacts/submission_v81.zip` - server-best artifact supplied on 2026-07-13.
+- `archive/submissions/submission_v81/` - clean extracted working tree from that zip.
 
-Do not use older `submission_v70*`, `v71`-`v77`, orphan `full40_*.json`, or
+Do not use older `archive/submissions/submission_v70*`, `v71`-`v77`, orphan `full40_*.json`, or
 quarantined branches as bases. Local reproduction is not the authority here; the
 server-scored v81 zip is.
 
-Before creating a new submission zip from `submission_v81/`, remove generated
+Before creating a new submission zip from `archive/submissions/submission_v81/`, remove generated
 cache folders such as `__pycache__` and `.ruff_cache`.
 
 ## 2026-07-13 experimental descendants
 
-- `submission_v89_tuned_eject.zip`: reliable v81 binary stack plus a depth2/K12
+- `archive/artifacts/submission_v89_tuned_eject.zip`: reliable v81 binary stack plus a depth2/K12
   repeat-until-stalled ejection phase using only naturally leftover time. Direct dense
   incumbent probes are positive, but no integrated full-40 gate was run.
-- `submission_v90_tuned_cscan.zip`: **UNTRUSTED**. Its C scan passed 24,600-call parity
+- `archive/artifacts/submission_v90_tuned_cscan.zip`: **UNTRUSTED**. Its C scan passed 24,600-call parity
   shadowing and was faster, but a focused pipeline process exited with signal 135.
-- `submission_v91_best.zip`: current highest-upside experiment. It builds on v89, adds
+- `archive/artifacts/submission_v91_best.zip`: current highest-upside experiment. It builds on v89, adds
   space-time blocker ranking only inside the final ejection phase, and passed compile/import
   checks. Direct probes improved prob26/prob27/prob38, but it has no integrated 300s or
   full-40 validation.
@@ -37,10 +37,10 @@ cache folders such as `__pycache__` and `.ruff_cache`.
   discrete component CP-SAT was not built (already answered by the 2026-06-21 cross-bay
   kill-gate, which proved a 24-block window optimal on a converged incumbent). **Local
   evidence does not support reaching 120M via any local windowed repair mechanism.**
-- `submission_v93_fast_spacetime/`: v91 plus the optimized C scan. The earlier native
+- `archive/submissions/submission_v93_fast_spacetime/`: v91 plus the optimized C scan. The earlier native
   failure has not reproduced across five isolated dense pipelines. It preserves prob26's
   v91 objective while finishing about 35s earlier and improves prob27 by 342,300.
-- `submission_v95_dense_split15/`: current strongest focused experiment. Dense instances
+- `archive/submissions/submission_v95_dense_split15/`: current strongest focused experiment. Dense instances
   split the final natural slack so Phase 7 stops 15s before the final deadline and
   space-time ejection can run; Phase 4 is not shortened further. Focused feasible wins on
   prob26/27/31/38/39 range from -0.39% to -6.25%. **No full-40 gate has been run.**
@@ -58,7 +58,7 @@ cache folders such as `__pycache__` and `.ruff_cache`.
   `dev/METHODS_LOG.md` 2026-07-17 for the full trace and fix. Full readout, no full-40 run.
   **Next step per standing decision rule: a population of diverse full constructors that
   never visit this basin, not another neighborhood/beam/CP-SAT variant on it.**
-- **`submission_v96_population/`, 2026-07-17, forked from v95 (v95 untouched): CLOSED,
+- **`archive/submissions/submission_v96_population/`, 2026-07-17, forked from v95 (v95 untouched): CLOSED,
   all four constructors dead.** min_slack/regret/grasp were dead from the first
   shallow-settlement screen (+6.6% to +32.5% worse than v95 on every instance).
   congestion-pricing looked promising under a shallow settlement harness (-6.04% vs a
@@ -191,7 +191,7 @@ cache folders such as `__pycache__` and `.ruff_cache`.
   tuning is a live, favorable-trending option not yet pursued to a checkpoint. See
   `dev/METHODS_LOG.md` 2026-07-17 for full detail.
 
-- **`submission_v99_race_portfolio.zip`, 2026-07-17: NEW LOCAL FULL-40 BEST.** Corrected
+- **`archive/artifacts/submission_v99_race_portfolio.zip`, 2026-07-17: NEW LOCAL FULL-40 BEST.** Corrected
   v97 access-graph lineage plus hybrid189 core in a sequential keep-best portfolio, shipping
   the stable fastslot kernel. Full-40 at T=300/BATCH=8: **187,373,507, 40/40 feasible**, versus
   hybrid189 189,311,047 (**-1,937,540, -1.02%**), W/T/L 17/10/13. Preserves the target
@@ -200,14 +200,14 @@ cache folders such as `__pycache__` and `.ruff_cache`.
   convergence. Result: `dev/full40_v99_race_300.json`; report: `dev/v99/REPORT.md`; artifact
   sha256 `210db38015577528b80353ae084f65d4dd046b85cc5d11616118815a0ae21af6`.
 
-- **`submission_v102_router.zip`, 2026-07-18: NEW LOCAL FULL-40 BEST.**
+- **`archive/artifacts/submission_v102_router.zip`, 2026-07-18: NEW LOCAL FULL-40 BEST.**
   Sequential extreme-core routing over v99: precompute/reuse the normal core baseline; skip access
   settlement only when `access_rung0 / core_baseline >= 0.90`. Full-40 T=300/BATCH=8:
   **187,178,918**, 40/40 feasible, versus v99 187,373,507 (**-194,589, -0.104%**), W/T/L
   7/27/6. It preserves prob26 at **12,949,578** and improves prob38 by 847,994 under contention.
   v100 native top-k and v101 process-parallel variants remain rejected due native signals 135/139.
 
-Rejected 2026-07-18: `submission_v103_router_work` (access-first ordering + core-baseline-after
+Rejected 2026-07-18: `archive/workspaces/submission_v103_router_work` (access-first ordering + core-baseline-after
 + 0.75 skip ratio). Full-40 T=300/BATCH=8: 189,762,300, 40/40 feasible, vs v102's 187,178,918
 (+2,583,382, +1.38% WORSE), W/T/L 1/31/8. The focused single-instance probe gate that motivated
 it (isolated, no contention) was misleading — p27's apparent win (34,005,305 isolated) became a
@@ -217,14 +217,14 @@ variant under contended BATCH=8 conditions first.
 
 Trust order:
 
-1. `submission_v107_cheapgate.zip` - canonical base. Local full-40 185,698,210, 40/40
+1. `archive/artifacts/submission_v107_cheapgate.zip` - canonical base. Local full-40 185,698,210, 40/40
    feasible. Hidden server total 68,351,222: ties v102 on P1-P3, improves P4 by 87,406 and
    P5 by 1,024,480, but regresses P6 by 548,557; net -563,329 (-0.82%).
-2. `submission_v102_router.zip` - previous local/server control, 187,178,918 locally and
+2. `archive/artifacts/submission_v102_router.zip` - previous local/server control, 187,178,918 locally and
    68,914,551 on the hidden server.
-3. `submission_v99_race_portfolio.zip` - previous local base, 187,373,507.
-4. `submission_v95_hybrid_stableblob.zip` - older local base, 189,311,047.
-5. `submission_v97_access_graph_12m.zip` - hidden-P2/prob_26 specialist and access lineage.
-6. `submission_v91_best.zip` - stable server control and stable-blob provenance.
-7. `submission_v81.zip` - older server-proven canonical base.
-8. `submission_v90_tuned_cscan.zip` - do not use until native stability is resolved.
+3. `archive/artifacts/submission_v99_race_portfolio.zip` - previous local base, 187,373,507.
+4. `archive/artifacts/submission_v95_hybrid_stableblob.zip` - older local base, 189,311,047.
+5. `archive/artifacts/submission_v97_access_graph_12m.zip` - hidden-P2/prob_26 specialist and access lineage.
+6. `archive/artifacts/submission_v91_best.zip` - stable server control and stable-blob provenance.
+7. `archive/artifacts/submission_v81.zip` - older server-proven canonical base.
+8. `archive/artifacts/submission_v90_tuned_cscan.zip` - do not use until native stability is resolved.

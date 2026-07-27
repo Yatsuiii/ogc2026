@@ -16,7 +16,7 @@ import time
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SUB = os.path.join(ROOT, "submission_v102_router_work")
+SUB = os.path.join(ROOT, "archive/workspaces/submission_v102_router_work")
 sys.path.insert(0, SUB)
 
 import baseline_greedy as bg  # noqa: E402

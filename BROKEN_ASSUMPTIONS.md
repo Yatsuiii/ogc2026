@@ -6,7 +6,7 @@ This is not a list of proposed solver features. It is a list of assumptions that
 
 “Confidence” below means confidence that the assumption, as stated, is unsafe to rely on. A high confidence does not imply that the opposite proposition is true. Candidate algorithms are conditional: they become plausible only if the listed falsification experiment violates the assumption.
 
-Primary evidence sources are [METHODS_LOG.md](dev/METHODS_LOG.md), [SUBMISSION_LOG.md](dev/SUBMISSION_LOG.md), the [final research report](research/reports/final_report.md), raw [research experiments](research/experiments), raw [solver logs](research/solver_logs), the current verified solver [submission_v39/myalgorithm.py](submission_v39/myalgorithm.py), and the experimental [submission_v41/myalgorithm.py](submission_v41/myalgorithm.py).
+Primary evidence sources are [METHODS_LOG.md](dev/METHODS_LOG.md), [SUBMISSION_LOG.md](dev/SUBMISSION_LOG.md), the [final research report](research/reports/final_report.md), raw [research experiments](research/experiments), raw [solver logs](research/solver_logs), the current verified solver [archive/submissions/submission_v39/myalgorithm.py](archive/submissions/submission_v39/myalgorithm.py), and the experimental [archive/submissions/submission_v41/myalgorithm.py](archive/submissions/submission_v41/myalgorithm.py).
 
 ---
 
@@ -96,7 +96,7 @@ Primary evidence sources are [METHODS_LOG.md](dev/METHODS_LOG.md), [SUBMISSION_L
    - [p4_geometry.py](research/p4_geometry.py): quantified fill and concavity.
    - [peak_repack.py](research/peak_repack.py): 49/50 static successes.
    - [repack_convert.py](research/repack_convert.py): 0/50 restricted direct conversions.
-   - [cpsat_repair.py](submission_v39/cpsat_repair.py): restricted within-bay exact model.
+   - [cpsat_repair.py](archive/submissions/submission_v39/cpsat_repair.py): restricted within-bay exact model.
    - [xbay_repair.py](dev/xbay_repair.py): restricted cross-bay exact model.
 
 7. **Confidence level**
@@ -192,7 +192,7 @@ Primary evidence sources are [METHODS_LOG.md](dev/METHODS_LOG.md), [SUBMISSION_L
 
 5. **Evidence contradicting it**
 
-   In [submission_v39/myalgorithm.py](submission_v39/myalgorithm.py), the official Z3 penalty is computed elsewhere as `max(preference) - chosen_preference`, but the MIP minimizes `chosen_preference` directly. Since larger preference is better, this term has the wrong sign. The MIP also has no block-to-bay fit constraints. Its hint application can fail or fall back when the selected bay is geometrically impossible, so the optimized partition is not necessarily the realized partition.
+   In [archive/submissions/submission_v39/myalgorithm.py](archive/submissions/submission_v39/myalgorithm.py), the official Z3 penalty is computed elsewhere as `max(preference) - chosen_preference`, but the MIP minimizes `chosen_preference` directly. Since larger preference is better, this term has the wrong sign. The MIP also has no block-to-bay fit constraints. Its hint application can fail or fall back when the selected bay is geometrically impossible, so the optimized partition is not necessarily the realized partition.
 
 6. **Related experiments already performed**
 
@@ -433,7 +433,7 @@ Primary evidence sources are [METHODS_LOG.md](dev/METHODS_LOG.md), [SUBMISSION_L
 6. **Related experiments already performed**
 
    - v11/v13/v38 within-bay CP-SAT variants.
-   - [cpsat_repair.py](submission_v39/cpsat_repair.py).
+   - [cpsat_repair.py](archive/submissions/submission_v39/cpsat_repair.py).
    - [xbay_probe.py](dev/xbay_probe.py) and [xbay_repair.py](dev/xbay_repair.py).
    - Static peak repacking and direct conversion probes.
 

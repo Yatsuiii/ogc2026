@@ -43,7 +43,7 @@ import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
-SUB = os.path.abspath(os.path.join(ROOT, "..", "..", "submission_v102_router_work"))
+SUB = os.path.abspath(os.path.join(ROOT, "..", "..", "archive/workspaces/submission_v102_router_work"))
 sys.path.insert(0, SUB)
 
 import _access_graph as access  # noqa: E402

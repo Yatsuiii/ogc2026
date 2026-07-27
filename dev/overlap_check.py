@@ -14,7 +14,7 @@ from io import StringIO
 from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sub = os.path.join(HERE, "..", "submission_v16")
+sub = os.path.join(HERE, "..", "archive/submissions/submission_v16")
 sys.path.insert(0, sub)
 sys.path.insert(0, HERE)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))

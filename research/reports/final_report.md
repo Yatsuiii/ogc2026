@@ -526,12 +526,12 @@ are the most promising *untested* directions.
 
 1. ✅ **DONE — v27**: `order_schedule_first` + `release` as keep-best Phase-4 seeds,
    tardiness-dominance + keep-best gated. Full-40: 26W/14T/0R, −11.2% aggregate Z1.
-   `submission_v27.zip`. NOT sent.
+   `archive/artifacts/submission_v27.zip`. NOT sent.
 2. ✅ **DONE — v28**: `_fastslot`, a C port of the engine's slot search (84% of engine
    time → C). 0 mismatches / 470k real calls; full-pipeline byte-identical at fixed
    workload; **3.3–4× wall speedup** ⇒ monotone deeper descent at any budget. Ships via the
    masked-blob mechanism with a pure-Python fallback (`OGC_FASTSLOT=0` reverts to v27).
-   `submission_v28.zip`. NOT sent. **This is the highest-ceiling lever — throughput→depth
+   `archive/artifacts/submission_v28.zip`. NOT sent. **This is the highest-ceiling lever — throughput→depth
    moved the board 3× before (v16/v20/v21), and this is ~4×.**
 3. **NEXT (server, unrestricted MIP)**: upgrade Phase 1.5 to a time-indexed true-tardiness
    assignment MIP (Gurobi→Xpress), deployed as *another keep-best seed*, never an override

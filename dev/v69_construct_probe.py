@@ -1,6 +1,6 @@
 """First-signal test: does fixing cpsat_construct.py's myopia (release-order windowing
 -> EDD-adjusted windowing) let CP-SAT construction approach or beat the current
-baseline+engine pipeline, on a dense local proxy? Targets submission_v69.
+baseline+engine pipeline, on a dense local proxy? Targets archive/submissions/submission_v69.
 
 Compares, at roughly equal total budget:
   A(release) = old myopic construct + engine polish
@@ -18,7 +18,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "submission_v69"))
+sys.path.insert(0, os.path.join(HERE, "..", "archive/submissions/submission_v69"))
 sys.path.insert(0, HERE)
 
 import cpsat_construct as C  # noqa: E402

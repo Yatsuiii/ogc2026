@@ -61,7 +61,7 @@ bay_of = {b: next(j for j in range(nb) if s.Value(pick[b, j]))
 print(f"{name}: floor={floor:.0f}", flush=True)
 
 # --- 2. realize bay_of from scratch ----------------------------------------
-sys.path.insert(0, "submission_v63")
+sys.path.insert(0, "archive/submissions/submission_v63")
 import myalgorithm as M            # noqa: E402
 import utils                       # noqa: E402
 from utils import Bay              # noqa: E402

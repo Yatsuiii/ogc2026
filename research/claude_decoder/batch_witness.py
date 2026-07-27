@@ -1,7 +1,7 @@
 """Real BATCH=8 witness: launch one full production batch (8 instances, all
 concurrent, T=300 each) with SELECTED instances run through the decoder-only
 line (decoder_runner.py) and every other instance run through the real,
-untouched v107 pipeline (dev/_full40_runner.py against submission_v107 tree).
+untouched v107 pipeline (dev/_full40_runner.py against the archived v107 tree).
 This reproduces the exact CPU contention a real full-40 run would apply if the
 decoder replaced v107's result on the selected instances, without needing any
 router/integration code yet.
@@ -18,10 +18,10 @@ import time
 
 ROOT = "/home/Yatsuiii/ogc2026"
 DECODER_DIR = os.path.dirname(os.path.abspath(__file__))
-# v107_modules/ is this line's own read-only extraction of submission_v107_cheapgate.zip
+# v107_modules/ is this line's own read-only extraction of archive/artifacts/submission_v107_cheapgate.zip
 # (verified byte-identical to the zip at setup time) -- reused here as the pristine
 # pipeline reference so the witness never depends on any other session's work dir,
-# which may carry unpromoted experiments (e.g. submission_claude_v107_work's retime port).
+# which may carry unpromoted experiments (e.g. archive/workspaces/submission_claude_v107_work's retime port).
 V107 = os.path.join(DECODER_DIR, "v107_modules")
 PIPE_RUNNER = os.path.join(ROOT, "dev", "_full40_runner.py")
 DEC_RUNNER = os.path.join(DECODER_DIR, "decoder_runner.py")

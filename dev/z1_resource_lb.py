@@ -21,7 +21,7 @@ Read:
 Modes: ASSIGN=fixed (per-bay, baseline cache .bayof_{INST}.json -- tightest easy bound, comparable to
 the engine's assignment) or ASSIGN=free (block picks any bay -- the true global bound, bigger model).
 
-Env: INST(38), DIR(instances2), SUB(submission_v26), SCALE(10), T(60), ASSIGN(fixed), ENGINE_Z1(0 =
+Env: INST(38), DIR(instances2), SUB(archive/submissions/submission_v26), SCALE(10), T(60), ASSIGN(fixed), ENGINE_Z1(0 =
 skip the comparison line). Run: python dev/z1_resource_lb.py
 """
 import json
@@ -32,7 +32,7 @@ from ortools.sat.python import cp_model
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.environ.get("INST", "38")
 DIR = os.environ.get("DIR", os.path.join(HERE, "instances2"))
-SUB = os.environ.get("SUB", "submission_v26")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v26")
 SCALE = int(os.environ.get("SCALE", "10"))
 T = float(os.environ.get("T", "60"))
 ASSIGN = os.environ.get("ASSIGN", "fixed")

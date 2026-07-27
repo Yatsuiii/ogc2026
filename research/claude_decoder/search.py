@@ -130,7 +130,7 @@ def _mutate(parent: Individual, n: int, rng) -> tuple[list[int], int]:
     """Returns (child_order, first_changed_index). 70% the original five-kind
     set (targeted tardy relocate/swap, random swap/relocate, reversal), 30%
     or-opt segment relocate -- fixed at 30%, NOT a tunable dial, see
-    submission_claude_decoder_work/_order_search.py for the full-40 gate
+    archive/workspaces/submission_claude_decoder_work/_order_search.py for the full-40 gate
     history (a 15% variant reshuffled all 40 instances' trajectories and
     made things worse, not better -- the mix probability desyncs a single
     sequential rng stream, it doesn't scale smoothly)."""

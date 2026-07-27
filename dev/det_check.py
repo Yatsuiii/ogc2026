@@ -25,7 +25,7 @@ from contextlib import redirect_stdout
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.environ["INST"]
 T = float(os.environ.get("T", "120"))
-sub = os.path.join(HERE, "..", os.environ.get("SUB", "submission_v21"))
+sub = os.path.join(HERE, "..", os.environ.get("SUB", "archive/submissions/submission_v21"))
 sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))
 M = importlib.util.module_from_spec(spec)

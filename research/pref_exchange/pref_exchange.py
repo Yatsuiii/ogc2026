@@ -47,7 +47,7 @@ from itertools import combinations
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PRB_DIR = os.path.abspath(os.path.join(ROOT, "..", "pref_regret_beam"))
 sys.path.insert(0, PRB_DIR)
-SUB = os.path.abspath(os.path.join(ROOT, "..", "..", "submission_v102_router_work"))
+SUB = os.path.abspath(os.path.join(ROOT, "..", "..", "archive/workspaces/submission_v102_router_work"))
 sys.path.insert(0, SUB)
 
 import _v95_core as M  # noqa: E402

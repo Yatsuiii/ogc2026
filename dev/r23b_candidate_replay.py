@@ -10,7 +10,7 @@ set's best candidate. The caller's normal _incr_feasible_insert and strict
 approx-objective gates still decide whether the move is kept.
 
 Environment:
-  SUB=submission_v39
+  SUB=archive/submissions/submission_v39
   INSTS=31,38,40
   T=120
   MAX_REPLACEMENTS=20
@@ -177,7 +177,7 @@ def run_engine(module, inst: int, budget: float, replay: bool,
 
 
 def main():
-    sub = os.environ.get("SUB", "submission_v39")
+    sub = os.environ.get("SUB", "archive/submissions/submission_v39")
     mode = os.environ.get("MODE", "challenger")
     if mode not in {"control", "challenger"}:
         raise SystemExit("MODE must be control or challenger")

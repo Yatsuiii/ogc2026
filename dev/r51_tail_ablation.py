@@ -12,7 +12,7 @@ Default experiments:
 Use small instance sets first; full local validation is noisy and expensive.
 
 Environment:
-  SUB=submission_v39
+  SUB=archive/submissions/submission_v39
   INSTS=31,38,40
   T=120
   REPEATS=1
@@ -134,7 +134,7 @@ def _run(submission: str, instance: Path, budget: float,
 
 
 def main():
-    submission = os.environ.get("SUB", "submission_v39")
+    submission = os.environ.get("SUB", "archive/submissions/submission_v39")
     instances = [
         int(part) for part in os.environ.get("INSTS", "31,38,40").split(",")
         if part.strip()

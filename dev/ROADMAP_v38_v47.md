@@ -8,7 +8,7 @@ with `dev/SUBMISSION_LOG.md` (full board history + every experiment verdict).
 
 ## 0. CURRENT STATE (as of 07-05 ~06:00 UTC)
 
-**Tip:** `submission_v36/` (zip built + verified). Ships at the 06:38 UTC window.
+**Tip:** `archive/submissions/submission_v36/` (zip built + verified). Ships at the 06:38 UTC window.
 Pipeline = baseline greedy (C-accelerated Phase 1) -> Gurobi Phase 1.5 (server-only)
 -> reinsertion engine (Phase 2/3) -> Phase-4 restarts (legacy/conservative/assignment
 rebuilds + shakes, keep-best) -> Phase 5 CP-SAT window repair (natural tail only)
@@ -208,7 +208,7 @@ Rungs are independent unless noted; if one fails its gate, shelve and continue.
   + target-guided MOVE+SWAP, monotone no-op-or-win by construction; local prob_2
   -32.7% at the time). It reached the board only inside v27 (confounded by order
   seeds); never cleanly tested on a modern base. Server has gurobipy AND xpress.
-- WHAT: port `_phase_tiebreak` + its helpers from `submission_v26/myalgorithm.py`
+- WHAT: port `_phase_tiebreak` + its helpers from `archive/submissions/submission_v26/myalgorithm.py`
   into the tip as a final phase (runs only when Z1==0, so P2-P6 cells byte-safe).
 - GATE: full-40 (expect movement ONLY on Z1=0-reachable instances; must be 0-loss
   elsewhere). Board-wise it's a free roll on P1.

@@ -12,7 +12,7 @@ import sysconfig
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXT_SUFFIX = sysconfig.get_config_var("EXT_SUFFIX")
 SO = os.path.join(HERE, f"_fastgeom{EXT_SUFFIX}")
-OUT = os.environ.get("OGC_FASTGEOM_BLOB_OUT", os.path.join(HERE, "..", "submission_v43", "_fastgeom_blob.py"))
+OUT = os.environ.get("OGC_FASTGEOM_BLOB_OUT", os.path.join(HERE, "..", "archive/submissions/submission_v43", "_fastgeom_blob.py"))
 KEY = b"ogc2026-shipyard-xormask-v1"
 
 so = open(SO, "rb").read()

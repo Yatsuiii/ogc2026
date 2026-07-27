@@ -2,7 +2,7 @@
 Does a better CONSTRUCTION lead the reinsertion ENGINE to a lower final Z1?
 
 Feeds two constructions (EDD-free vs release-free, both from research/pack.py)
-into submission_v26's _reinsertion_engine for a FIXED outer-iteration budget
+into archive/submissions/submission_v26's _reinsertion_engine for a FIXED outer-iteration budget
 (OGC_MAX_OUTER => byte-deterministic, so CPU contention can't corrupt the A/B),
 and compares the engine-final objective / Z1.
 """
@@ -18,7 +18,7 @@ os.environ.setdefault("PYTHONHASHSEED", "0")
 
 from ogc_lib import ROOT, load  # noqa: E402
 
-SUB_DIR = os.path.join(ROOT, "submission_v26")
+SUB_DIR = os.path.join(ROOT, "archive/submissions/submission_v26")
 if SUB_DIR not in sys.path:
     sys.path.insert(0, SUB_DIR)
 with contextlib.redirect_stdout(io.StringIO()):

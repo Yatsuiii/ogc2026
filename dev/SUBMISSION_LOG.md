@@ -56,7 +56,7 @@ The whole batch is now tier 6 — the field climbed a full tier past us while we
   perturbation = P2 roulette has now LOST twice on the board (v22, v25). Retired on the board.
 
 **ACTION — RE-SEND v24.** The board scores the LATEST submission = v25, which is strictly worse than v24
-on both moving cells. Re-sending submission_v24.zip is a free, zero-code, zero-risk reclaim of the better
+on both moving cells. Re-sending archive/artifacts/submission_v24.zip is a free, zero-code, zero-risk reclaim of the better
 objectives. Cooldown from v25 (06-25 11:49) long elapsed. After that, the incremental shake-quality well
 is dry: roulette levers (ruin-size, assignment-seed) lost twice; rebuild-gate is inert; cross-bay CP-SAT
 is dead (see [[ogc2026-xbay-killgate]]). EDD (order-quality) is the only class that transferred.
@@ -222,7 +222,7 @@ gamble (keep-best gated). Today every restart shake is identical-size (ruin 12.5
 sample of a high-variance basin landscape. v22 RANDOMIZES ruin size + tardy-share PER restart
 (OGC_SHAKE_DIVERSE default ON; frac in [0.08,0.25], tardy-share in [0.35,0.85], drawn from the seeded rng
 so still deterministic at fixed count), so the restart loop samples a RANGE of perturbations and keep-best
-banks the best. All other knobs = v21 exactly. Built submission_v22.zip (6 .py, no .so, Gmail-safe),
+banks the best. All other knobs = v21 exactly. Built archive/artifacts/submission_v22.zip (6 .py, no .so, Gmail-safe),
 sanity-verified feasible+non-trivial on prob_21 (4.14M) and prob_38 (96.1M). NOT locally quality-tested
 (shipped ahead of the EV sweep on purpose). Floor: tier 5 / v21's objectives. The EV sweep (diverse vs
 fixed) is still running and will tell us post-hoc if the bet was sound + feed v23. Sent by Raghav
@@ -246,7 +246,7 @@ regression). Refactor: extracted _restart_variant (dispatch) + _skip_rebuild (ga
 _phase_restarts under the complexity floor; reverted v22's diverse shake (built from clean v21).
 LOCAL A/B (det_check, prob_38, T=120, deterministic): gate ON obj=60,717,690 Z1=4444 vs gate OFF
 (=v21) obj=63,914,029 Z1=4673 -> ~5% better objective, lower Z1, on the dense class that costs us.
-submission_v23.zip = 6 .py, no .so, baseline_greedy.py + utils.py UNCHANGED, Gmail-safe. Floor: == v21.
+archive/artifacts/submission_v23.zip = 6 .py, no .so, baseline_greedy.py + utils.py UNCHANGED, Gmail-safe. Floor: == v21.
 
 ## v24 -- BUILT (queued, 2026-06-24) = v23 + EDD REINSERTION ORDER in the shake
 Next gamble, built without board testing (Raghav's call, conserving budget). Different class from v22
@@ -255,7 +255,7 @@ order (rng.shuffle); greedy insertion is order-dependent. v24 (OGC_SHAKE_EDD def
 earliest-due-date first so tight-due blocks claim the early slots they need -> lower tardiness (Z1, the
 dense objective). Same principle _resequence_bay_pass already trusts. Only the ORDER changes; which
 blocks are ruined still varies per shake, so basin diversity is preserved. keep-best gated (can only
-help). Built on v23 (keeps the rebuild-gate). submission_v24.zip = 6 .py, no .so, baseline_greedy.py +
+help). Built on v23 (keeps the rebuild-gate). archive/artifacts/submission_v24.zip = 6 .py, no .so, baseline_greedy.py +
 utils.py UNCHANGED, Gmail-safe. NOT locally tested. Send AFTER v23's board result (12h cadence).
 
 HONEST CEILING NOTE: the big structural levers are tapped/proven-capped -- cross-bay is already done
@@ -282,7 +282,7 @@ VERIFIED: end-to-end feasible + in-budget (prob_21 Z1=112 @T=70/110; prob_37 Z1=
 _order_seed_iteration unit-tested (fires, builds, engine-descends, returns feasible candidate, logs
 "[Alg] Order seed"). Locally Phase 4 only reaches cur 0-2 (each rebuild ~25s); the v23 no-op board
 finding (every rebuild always runs server-side, then many shakes) implies cur 3/4 WILL run there.
-submission_v27.zip = 6 .py, no .so, baseline_greedy.py + utils.py UNMODIFIED, Gmail-safe. NOT SENT.
+archive/artifacts/submission_v27.zip = 6 .py, no .so, baseline_greedy.py + utils.py UNMODIFIED, Gmail-safe. NOT SENT.
 
 ## v27 + v28 BOARD RESULTS (07-03) -- P3 forensics: the cliff, cracked
 - **v27** (sent 07-02 night): P3 226040 -> **385235** (+70%). Other cells not recorded; the 07-03 read
@@ -318,7 +318,7 @@ the cliff risk the prob_39 sweep proved (P4 was already a 1-in-3 cliff: v21 +5.5
 VERIFIED: gate-off is byte-identical to v24 end-to-end (prob_2 AND prob_26, full-pipeline solution JSON
 cmp, run WITH the .so loaded and the patch installed, so the tested path is the gate's delegation, not a
 load failure); gate-on engages C on prob_38 (feasible, obj in range, full capped pipeline in ~2 min).
-ruff floor clean. submission_v30.zip = 7 .py, no .so, baseline_greedy.py + utils.py byte-identical to
+ruff floor clean. archive/artifacts/submission_v30.zip = 7 .py, no .so, baseline_greedy.py + utils.py byte-identical to
 v24, Gmail-safe.
 EV: worst case (P3 is dense, or the server changed) = v28's row exactly = the current board; best case =
 P3 back to 226040 on top of v28's P4/P5/P6 bests = ALL-TIME PARETO-BEST. A free roll vs the current
@@ -541,7 +541,7 @@ server-budget dead axis (but Xpress unlock retained for future MIP levers).
 TIEBREAK_T=5 (reserve ~10s): 1W/35T/4L, mean +0.013% = WASH. prob_12 flipped -7.9%->+5.0% between
 T=15 and T=5 -> the moves are trajectory rolls, not signal. CONCLUSION: at 300s Phase-4 already
 reaches the Z2/Z3 the MIP tiebreak targets; its reserve costs ~= what it returns. Server-budget dead
-axis for the full-40 (helps only at short budget, like v23). submission_v40 dir KEPT (banked, not sent);
+axis for the full-40 (helps only at short budget, like v23). archive/submissions/submission_v40 dir KEPT (banked, not sent);
 OGC_TIEBREAK default should stay 0 if any future version inherits this code. P1 board bet untestable
 (hidden) and not worth a send given the full-40 wash. DURABLE WIN retained: Xpress loads under py3.12,
 future MIP levers are locally validatable.
@@ -554,7 +554,7 @@ PREMISE CONFIRMED (unlike dense kill-gate): small instances DO span basins by se
 119840-129220 over 4 seeds; keep-best -2.8%. SANITY @180 matched: prob_12 v39 114940 -> v41 110873
 (-3.5% WIN, feasible). prob_29 v41 958978 = AMBIGUOUS (reserve-split may hurt some cells, like v40).
 zip BUILT (baseline/utils md5 793b4380/d38be094). **NOT GATED, DO NOT SEND until:**
-  PYTHONHASHSEED=0 python3 dev/full40.py submission_v41 dev/full40_v41_300.json 300 8
+  PYTHONHASHSEED=0 python3 dev/full40.py archive/submissions/submission_v41 dev/full40_v41_300.json 300 8
   then compare vs dev/full40_v39_300.json. Net win (esp small cells prob_2/12/24/29, 0 dense change
   since >150blk no-op) -> ship as tip. Net loss (reserve hurts) -> lower OGC_STAB_FRAC (0.5->0.3) or
   OGC_STAB_MAX, re-gate; else shelve. v39 stays the safe tip meanwhile. seed hook OGC_P4_SEED added.
@@ -613,7 +613,7 @@ pure wall-clock roulette; it landed 253964/268048/294992 across three runs this 
 (tiebreak rejects everywhere locally). Hidden P2 is NOT: board P2 = 54,696 plateau (ours + several
 teams) vs entire top-60 at exactly 31,368 = 42% gap in exactly this axis. v61 is the direct attempt.
 
-**submission_v61.zip BUILT + isolated-extract verified under py3.12** (system 3.14 segfaults are a
+**archive/artifacts/submission_v61.zip BUILT + isolated-extract verified under py3.12** (system 3.14 segfaults are a
 local-env artifact -- scratchpad is outside the repo's pyenv pin; grader is 3.12, and the identical
 blobs already ran on the board in the accidental v59 send). SEND NEXT WINDOW.
 
@@ -659,7 +659,7 @@ keep-best gated (full check_feasibility + strict improvement) so it cannot regre
 wherever it does fire. This is a blind bet, flagged as such -- ship alongside v61's
 proven gains, not in place of them.
 
-submission_v62.zip BUILT + isolated-extract verified under py3.12 (support files
+archive/artifacts/submission_v62.zip BUILT + isolated-extract verified under py3.12 (support files
 byte-identical to v61 except the new full_cpsat.py; prob_2 obj matches v61 exactly,
 4840, confirming LAHC-off + full_cpsat-below-threshold reproduces v61 behavior on
 everything we can test).
@@ -701,7 +701,7 @@ Next window opens 09:23 UTC 07-11.
 Paired contended full-40 300s: prob_9 -24.52% (125411->94660, polish fired; way beyond its
 noise band), prob_19 +0.08% (noise), all 38 others BYTE-identical including every dense cell.
 Confirms polish self-gates on w1<=1000 (dense cells untouchable by it) and ungated retime
-changes nothing measurable locally. submission_v65.zip = 12 .py, isolated-extract verified
+changes nothing measurable locally. archive/artifacts/submission_v65.zip = 12 .py, isolated-extract verified
 py3.12 (ortools 9.15.6755 loads, polish default True). SEND at the 09:23 UTC window.
 Expected board: P3 back toward 289760 (v45-row evidence), all other cells unchanged.
 
@@ -804,7 +804,7 @@ tiebreak under the UB gate). Losses: prob_12 +2.4%, prob_23 +0.5% (roulette-clas
 value pre-exists v68 in the 07-10 contended runs of v45/v63; contention coin-flip). Bonus from
 the solo run: Phase 10 DID fire on prob_1 (mid-run incumbent briefly tardy -> carve triggered)
 and the result was still 2,884 -- the carve is harmless in the z1=0-final edge case.
-submission_v68.zip = 13 .py, isolated-extract verified py3.12 (tardy_clear imports, ortools OK).
+archive/artifacts/submission_v68.zip = 13 .py, isolated-extract verified py3.12 (tardy_clear imports, ortools OK).
 SEND DECISION at the 21:37 UTC window: v68 directly (v67's own board value is a near-certain
 no-op vs v63 -- statistical-tie gate, polish locally inert -- and v68 carries its P5-reclaim;
 any board delta attributes to tardy-clear). v67.zip stays banked as the conservative fallback.
@@ -834,7 +834,7 @@ prob_9/20 ±15-50% swings). prob_14 itself REGRESSED in this contended run (107,
 z1 1->3) -- explained by a worse PRE-Phase-10 incumbent under contention, not by iteration
 misbehaving (each pass is independently full-check gated; a bad pass never corrupts state).
 Net trend is still positive; safety is unconditional (monotone per pass, keep-best overall).
-submission_v69.zip verified (13 .py, py3.12, ortools OK, both new defaults confirmed in the
+archive/artifacts/submission_v69.zip verified (13 .py, py3.12, ortools OK, both new defaults confirmed in the
 extracted zip). SEND v69 (supersedes v68) at whichever window comes after v68's board read, OR
 directly if v68 hasn't sent yet -- v69 strictly subsumes it (same Phase 10 mechanism, more passes,
 wider gate, zero new regression risk).
@@ -867,7 +867,7 @@ re-timing DEAD (artifact), 0% impact, byte-identical" verdict that got it defaul
 indistinguishable from "crashed every time" without checking stdout for the error line, which
 apparently nobody did.
 FIX: `sed -i 's/entry_time/entry/g; s/exit_time/exit/g'` on both cp_retime.py and mip_retime.py
-(submission_v70), read+write consistently, matches `_build_operations`'/`_parse_solution`'s
+(archive/submissions/submission_v70), read+write consistently, matches `_build_operations`'/`_parse_solution`'s
 actual convention. Verified safe: syntax-clean, and the existing full-check + strict-improvement
 gate in `_phase_cp_retime`/`_phase_mip_retime` means a still-buggy encoding can NEVER ship an
 infeasible result -- worst case is a rejected, wasted attempt, never a regression.
@@ -931,7 +931,7 @@ default `OGC_MIP_RETIME=0` so cp_retime (ortools) is the active backend with the
 wire the 90%-timelimit forced guard into `_legacy_greedy._place_blocks`. Ample budgets never trip 90%
 (legacy basin unchanged); keep-best gate can't regress on a forced/degraded start. In-pipeline confirmed
 (prob_38 @120s): retime FIRES (Z1 4109->4070) and xbay un-starves (->4001); 56.3M->54.8M (-2.6%) vs the
-overshoot run stuck at 56.3M. Files: submission_v70/{cp_retime.py, myalgorithm.py (2 one-liners),
+overshoot run stuck at 56.3M. Files: archive/submissions/submission_v70/{cp_retime.py, myalgorithm.py (2 one-liners),
 _legacy_greedy.py}. Gate in flight: v69 vs v70-retimeOFF vs v70-retimeON, full-40 @300s. Verdict below
 once it lands.
 
@@ -1051,7 +1051,7 @@ vs v81 canonical base (prior repeated row P2=54,696, P1 nominal ~11,280):
 - **P1 CATASTROPHIC: ~11,280 -> 674,586,436 = the _trivial_feasible fallback (obj ~1e9 class).**
 
 ### Forensic diagnosis (exact submitted-zip diff, not live dirs)
-Diffed submission_v81.zip vs submission_v95_dense_split15.zip (both exact submitted artifacts).
+Diffed archive/artifacts/submission_v81.zip vs archive/artifacts/submission_v95_dense_split15.zip (both exact submitted artifacts).
 EXACTLY TWO files differ (md5): `myalgorithm.py` and `_fastslot_blob.py`. All 13 other .py
 (baseline_greedy, utils, cp_retime, cpsat_repair, rich_cpsat, tardy_clear, full_cpsat,
 mip_*, _fastcand/_fastgeom/_fastslot_ns blobs) are byte-identical.
@@ -1128,7 +1128,7 @@ next submission -- it is the safest available config AND the decisive experiment
 Do NOT assert this revert "retains P2" -- it is a test whose P2 outcome is the answer.
 
 ## CONTROL CORRECTED to v91 (not v81/v90) -- v91 board row is AUTHORITATIVE
-Prior send before v95 = submission_v91_best.zip, submitted 2026-07-13 17:21:27 UTC. Board
+Prior send before v95 = archive/artifacts/submission_v91_best.zip, submitted 2026-07-13 17:21:27 UTC. Board
 (email screenshot, "algorithm evaluation completed"):
   v91: P1 11,280 | P2 54,696 | P3 249,914 | P4 7,006,147 | P5 16,571,043 | P6 44,279,173
   v95: P1 674.6M | P2 31,368 | P3 237,837 | P4 6,667,339 | P5 21,716,153 | P6 48,482,471
@@ -1158,7 +1158,7 @@ space-time-ordering diff it listed belongs to v81->v91, not v91->v95. And the v9
 - Whole-board: P3 -4.8%, P4 -4.8% (better); P5 +31%, P6 +9.5% (WORSE). The dense_slice is a
   net-negative gamble on the big dense cells (P5/P6) in this send.
 
-### Hybrid BUILT: submission_v95_hybrid_stableblob/  (v95 myalgorithm + v91 stable blob)
+### Hybrid BUILT: archive/submissions/submission_v95_hybrid_stableblob/  (v95 myalgorithm + v91 stable blob)
 One-file swap: `_fastslot_blob.py` reverted to v91's (0b1045dd/26304); myalgorithm == v95
 (dense_slice kept). Verified: myalgorithm md5==v95, blob md5==v91, blob decodes to 0b1045dd,
 all .py compile + import OK. This is the decisive next submission:
@@ -1174,12 +1174,12 @@ Not zipped/sent -- Raghav sends.
 ## AUTHORITATIVE CORRECTION (2026-07-17) — hidden-server P2 = 31,368 was v97, NOT v95
 
 Prior entries in this file attribute the hidden-server P2 = 31,368 breakthrough to the bad
-server v95 (`submission_v95_dense_split15.zip`) and spend many paragraphs on dense_slice-vs-blob
+server v95 (`archive/artifacts/submission_v95_dense_split15.zip`) and spend many paragraphs on dense_slice-vs-blob
 causality for it. **Those attributions are wrong and are hereby corrected (not deleted, so the
 reasoning trail survives).**
 
 Corrected lineage (authoritative, supplied 2026-07-17):
-- **P2 = 31,368 on the hidden server came from `submission_v97_access_graph_12m.zip`**
+- **P2 = 31,368 on the hidden server came from `archive/artifacts/submission_v97_access_graph_12m.zip`**
   (sha256 `fe3e8a4ed52d6a6f7e29c3ba9333651c5ae295acb27bc971ad68816316db3210`).
 - The bad server v95 did **NOT** produce the meaningful P2 breakthrough.
 - v97 also achieved **local prob_26 = 12,949,578** (see `dev/v96/ag_v3_p26.log`).
@@ -1190,7 +1190,7 @@ Verified artifact structure (this session, per-file sha256):
 - v97 zip = thin router `myalgorithm.py` (67b0b5e2) over `_v95_core.py` (110ed71b, **byte-identical
   to hybrid189's core `myalgorithm.py`**) + new constructor `_access_graph.py` (8e88772b) + the
   **optimized** `_fastslot_blob.py` (kernel `b91667e9/26992`).
-- hybrid189 = `submission_v95_hybrid_stableblob.zip` (call it "hybrid189" to avoid confusion with
+- hybrid189 = `archive/artifacts/submission_v95_hybrid_stableblob.zip` (call it "hybrid189" to avoid confusion with
   bad server v95): core `myalgorithm.py` (110ed71b) + the **stable** `_fastslot_blob.py`
   (kernel `0b1045dd/26304`, server-proven P1=11,280 via v91). No access graph.
   Full-40 = 189,311,047, 40/40 feasible (`dev/full40_v95_hybrid_stableblob_300.json`).
@@ -1206,7 +1206,7 @@ stale v95 forensics.
 ---
 
 ## v99 race portfolio BUILT (2026-07-17) — access⇄core keep-best, stable blob
-Artifact `submission_v99_race_portfolio.zip` sha256
+Artifact `archive/artifacts/submission_v99_race_portfolio.zip` sha256
 `210db38015577528b80353ae084f65d4dd046b85cc5d11616118815a0ae21af6` (NOT sent — Raghav sends).
 Full report: `dev/v99/REPORT.md`; measurements `dev/v99/MEASUREMENTS.md`.
 
@@ -1254,7 +1254,7 @@ parallelism (untested grader assumption, not introduced).
 - Main absolute losses: prob_27 +1.373M, prob_38 +0.761M, prob_31 +0.639M,
   prob_33 +0.613M.
 
-Artifact remains `submission_v99_race_portfolio.zip`, sha256
+Artifact remains `archive/artifacts/submission_v99_race_portfolio.zip`, sha256
 `210db38015577528b80353ae084f65d4dd046b85cc5d11616118815a0ae21af6`; the full-40 run
 did not modify the packaged solver.
 
@@ -1262,7 +1262,7 @@ did not modify the packaged solver.
 
 ## v107 hidden-server result (2026-07-19)
 
-Submitted artifact: `submission_v107_cheapgate.zip`, sha256
+Submitted artifact: `archive/artifacts/submission_v107_cheapgate.zip`, sha256
 `dec1f70a3a4c3b690ce8f8f112a4e4bea0ac8d6f7d18975e02f99c6086753902`.
 
 Authoritative hidden-server row:
@@ -1287,7 +1287,7 @@ cells.
 
 ## v110 hidden-server result (2026-07-20)
 
-Submitted artifact: `submission_v110_decoder.zip`.
+Submitted artifact: `archive/artifacts/submission_v110_decoder.zip`.
 
 Authoritative hidden-server row:
 

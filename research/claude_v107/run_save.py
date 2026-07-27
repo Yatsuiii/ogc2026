@@ -9,7 +9,7 @@ import sys
 import time
 
 ROOT = "/home/Yatsuiii/ogc2026"
-sys.path.insert(0, os.path.join(ROOT, "submission_claude_v107_work"))
+sys.path.insert(0, os.path.join(ROOT, "archive/workspaces/submission_claude_v107_work"))
 
 import myalgorithm as MA  # noqa: E402
 

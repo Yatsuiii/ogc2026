@@ -29,7 +29,7 @@ if os.environ.get("RICH_DENSE", "0") == "1":
     os.environ.setdefault("RICH_NO_BC", "0")
 
 os.environ["OGC_FULL_CPSAT"] = "0"
-sys.path.insert(0, "submission_v63")
+sys.path.insert(0, "archive/submissions/submission_v63")
 import myalgorithm as M            # noqa: E402
 import utils                       # noqa: E402
 from utils import Bay              # noqa: E402

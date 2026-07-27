@@ -26,7 +26,7 @@ import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SUBMISSION = ROOT / "submission_v95_dense_split15"
+SUBMISSION = ROOT / "archive/submissions/submission_v95_dense_split15"
 sys.path.insert(0, str(SUBMISSION))
 
 import cp_retime  # noqa: E402

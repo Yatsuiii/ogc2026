@@ -6,7 +6,7 @@ MODE=c / MODE=py: run pure C / pure Python for a timing A/B at identical fixed w
 (OGC_MAX_OUTER makes the engine iteration-deterministic, so both modes do the same work
 when results are identical).
 
-Env: SUB (submission_v27), INST (31), T (20), MODE, OGC_MAX_OUTER (2).
+Env: SUB (archive/submissions/submission_v27), INST (31), T (20), MODE, OGC_MAX_OUTER (2).
 """
 import importlib.util
 import json
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("OGC_MAX_OUTER", "2")
 os.environ.setdefault("OGC_MAX_RESTARTS", "0")
 
-SUB = os.environ.get("SUB", "submission_v27")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v27")
 sub = os.path.join(HERE, "..", SUB)
 sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))

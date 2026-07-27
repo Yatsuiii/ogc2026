@@ -17,7 +17,7 @@ Read: if CRANE-bound carries most of the tardiness MASS, then placing early-due 
 accessibility targets the real bottleneck -> a crane-aware placement objective is worth building. If
 ENTRY-bound dominates, tardiness is raw 2D occupancy -> nothing places its way out, ceiling confirmed.
 
-Env: INST(38), DIR(instances2), SUB(submission_v26), T(180 engine budget), HOLD_EPS(1.0).
+Env: INST(38), DIR(instances2), SUB(archive/submissions/submission_v26), T(180 engine budget), HOLD_EPS(1.0).
 Run: python dev/crane_diag.py
 """
 import json
@@ -30,7 +30,7 @@ from contextlib import redirect_stdout
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.environ.get("INST", "38")
 DIR = os.environ.get("DIR", os.path.join(HERE, "instances2"))
-SUB = os.environ.get("SUB", "submission_v26")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v26")
 T = float(os.environ.get("T", "180"))
 HOLD_EPS = float(os.environ.get("HOLD_EPS", "1.0"))
 

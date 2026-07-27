@@ -9,7 +9,7 @@ the CP incumbent.
 No submission source is modified.
 
 Environment:
-  SUB=submission_v39
+  SUB=archive/submissions/submission_v39
   INSTS=31,38,40
   ENGINE_T=60
   CPSAT_T=20
@@ -257,7 +257,7 @@ def _cross_bay_audit(M, prob, assignments, win: int, cands: int,
 
 
 def main():
-    sub = os.environ.get("SUB", "submission_v39")
+    sub = os.environ.get("SUB", "archive/submissions/submission_v39")
     instances = [
         int(part) for part in os.environ.get("INSTS", "31,38,40").split(",")
         if part.strip()

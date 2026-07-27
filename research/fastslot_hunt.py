@@ -20,7 +20,7 @@ os.environ.setdefault("OGC_MAX_OUTER", "50")
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
-sys.path.insert(0, os.path.join(_HERE, "..", "submission_v29"))
+sys.path.insert(0, os.path.join(_HERE, "..", "archive/submissions/submission_v29"))
 
 from ogc_lib import load  # noqa: E402
 

@@ -1,6 +1,6 @@
 """Confirm v16 (bbox cache) does NOT regress easy/medium instances: byte-identical per call +
 converge-before-deadline => result should be UNCHANGED vs v15. Full pipeline, short budgets
-where easy instances fully converge. Loads v15 (submission/) and v16 (submission_v16/) separately."""
+where easy instances fully converge. Loads v15 (submission/) and v16 (archive/submissions/submission_v16/) separately."""
 import json, sys, importlib.util
 from contextlib import redirect_stdout
 from io import StringIO
@@ -19,6 +19,6 @@ def run(subdir, path, T):
     return r["feasible"], r["objective"]
 for inst,d,T in [("1","instances",30),("5","instances",30),("3","instances",30),("13","instances",60)]:
     p=f"dev/{d}/prob_{inst}.json"
-    f5,o5=run("submission",p,T); f6,o6=run("submission_v16",p,T)
+    f5,o5=run("submission",p,T); f6,o6=run("archive/submissions/submission_v16",p,T)
     tag="UNCHANGED" if abs(o6-o5)<1e-6 else f"{100*(o6-o5)/o5:+.2f}%"
     print(f"prob_{inst} @{T}s: v15 feas={f5} obj={o5:.0f} | v16 feas={f6} obj={o6:.0f} | {tag}")

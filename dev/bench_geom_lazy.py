@@ -9,7 +9,7 @@ import json, sys, time, importlib.util
 from io import StringIO
 from contextlib import redirect_stdout
 
-sub = "submission_v18"; sys.path.insert(0, sub)
+sub = "archive/submissions/submission_v18"; sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", f"{sub}/myalgorithm.py")
 M = importlib.util.module_from_spec(spec); sys.modules["myalgorithm"] = M; spec.loader.exec_module(M)
 import utils

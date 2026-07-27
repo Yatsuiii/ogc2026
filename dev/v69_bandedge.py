@@ -8,7 +8,7 @@ import json
 import sys
 import time
 
-sys.path.insert(0, "submission_v68")
+sys.path.insert(0, "archive/submissions/submission_v68")
 import myalgorithm as M            # noqa: E402
 import tardy_clear                 # noqa: E402
 import utils                       # noqa: E402

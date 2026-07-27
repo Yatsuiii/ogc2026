@@ -60,7 +60,7 @@ if MODE == "floor":
     sys.exit(0)
 
 os.environ["OGC_FULL_CPSAT"] = "1" if MODE == "on" else "0"
-sys.path.insert(0, "submission_v63")
+sys.path.insert(0, "archive/submissions/submission_v63")
 import myalgorithm as M            # noqa: E402
 import utils                       # noqa: E402
 

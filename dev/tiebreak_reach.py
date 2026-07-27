@@ -12,7 +12,7 @@ Read:
   realized ~= shipped, or Z1 > 0            -> geometry/Z1 bound the tiebreak too -> dead (confirms
                                                the PREF_RELOC prior at whole-instance scale).
 
-Env: INST(2), DIR(instances), SUB(submission_v26), T(40 pipeline), MIPT(30), ENG(20 settle).
+Env: INST(2), DIR(instances), SUB(archive/submissions/submission_v26), T(40 pipeline), MIPT(30), ENG(20 settle).
 Run: python dev/tiebreak_reach.py
 """
 import json
@@ -29,7 +29,7 @@ from gurobipy import GRB
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.environ.get("INST", "2")
 DIR = os.environ.get("DIR", os.path.join(HERE, "instances"))
-SUB = os.environ.get("SUB", "submission_v26")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v26")
 T = float(os.environ.get("T", "40"))
 MIPT = float(os.environ.get("MIPT", "30"))
 ENG = float(os.environ.get("ENG", "20"))

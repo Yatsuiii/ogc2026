@@ -16,7 +16,7 @@ exactly and an incumbent upper bound can be imposed without excluding the incumb
 import sys
 import time
 
-sys.path.insert(0, "submission_v63")
+sys.path.insert(0, "archive/submissions/submission_v63")
 
 import baseline_greedy as bg  # noqa: E402
 from cpsat_repair import _Cmp, _blk  # noqa: E402

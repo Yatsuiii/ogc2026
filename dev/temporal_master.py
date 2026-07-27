@@ -1,6 +1,6 @@
 """Global temporal-master decomposition (experimental, dev-only).
 
-Audited first against submission_v95_dense_split15/full_cpsat.py and rich_cpsat.py: both
+Audited first against archive/submissions/submission_v95_dense_split15/full_cpsat.py and rich_cpsat.py: both
 are whole-instance CP-SAT models, but they include EXACT pairwise geometry from the start
 (candidate x/y/orientation triples plus the Stage-5-exact _pair_conds gating), size-gated to
 n<=120, and per the 2026-07-11 P2 testbed finding, behave as a REPAIR tool anchored to an
@@ -36,7 +36,7 @@ import re
 import sys
 import time
 
-sys.path.insert(0, os.path.abspath("submission_v95_dense_split15"))
+sys.path.insert(0, os.path.abspath("archive/submissions/submission_v95_dense_split15"))
 import baseline_greedy as bg  # noqa: E402
 import myalgorithm as S  # noqa: E402
 from utils import Bay, Block  # noqa: E402

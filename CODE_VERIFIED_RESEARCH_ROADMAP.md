@@ -31,12 +31,12 @@ The solution can be represented completely by:
 
 **Implementation detail**
 
-[`_parse_solution`](submission_v39/myalgorithm.py#L734) stores those fields, but it discards operation order within a timestamp. [`_build_operations`](submission_v39/myalgorithm.py#L781) reconstructs the missing order as:
+[`_parse_solution`](archive/submissions/submission_v39/myalgorithm.py#L734) stores those fields, but it discards operation order within a timestamp. [`_build_operations`](archive/submissions/submission_v39/myalgorithm.py#L781) reconstructs the missing order as:
 
 1. EXIT before ENTRY; then
 2. ascending block ID within each operation type.
 
-[`check_feasibility`](submission_v39/utils.py#L1288) replays the supplied list order and does not require block-ID ordering.
+[`check_feasibility`](archive/submissions/submission_v39/utils.py#L1288) replays the supplied list order and does not require block-ID ordering.
 
 **Verdict**
 
@@ -58,11 +58,11 @@ The solver never leaves the feasible region, so infeasible-first optimization is
 
 **Implementation detail**
 
-Ordinary insertions are checked by [`_incr_feasible_insert`](submission_v39/myalgorithm.py#L1181), but:
+Ordinary insertions are checked by [`_incr_feasible_insert`](archive/submissions/submission_v39/myalgorithm.py#L1181), but:
 
-- [`_shake`](submission_v39/myalgorithm.py#L1982) explicitly says its combined result is not guaranteed feasible;
-- [`_restart_candidate`](submission_v39/myalgorithm.py#L2023) repairs an infeasible restart before running the engine; and
-- [`_try_eject_chain`](submission_v39/myalgorithm.py#L2354) traverses partial states after removing blocks.
+- [`_shake`](archive/submissions/submission_v39/myalgorithm.py#L1982) explicitly says its combined result is not guaranteed feasible;
+- [`_restart_candidate`](archive/submissions/submission_v39/myalgorithm.py#L2023) repairs an infeasible restart before running the engine; and
+- [`_try_eject_chain`](archive/submissions/submission_v39/myalgorithm.py#L2354) traverses partial states after removing blocks.
 
 **Verdict**
 
@@ -82,7 +82,7 @@ The solver cannot cross an objective barrier because it accepts only strict impr
 
 **Implementation detail**
 
-[`_reinsertion_sweep`](submission_v39/myalgorithm.py#L1306) accepts only strict improving engine moves. However, Phase 4 can construct a worse or infeasible perturbed state, optimize from it, and compare only the final candidate at [`_phase_restarts`](submission_v39/myalgorithm.py#L2222).
+[`_reinsertion_sweep`](archive/submissions/submission_v39/myalgorithm.py#L1306) accepts only strict improving engine moves. However, Phase 4 can construct a worse or infeasible perturbed state, optimize from it, and compare only the final candidate at [`_phase_restarts`](archive/submissions/submission_v39/myalgorithm.py#L2222).
 
 **Verdict**
 
@@ -102,7 +102,7 @@ The solver searches only one-block, two-block, or tiny CP neighborhoods.
 
 **Implementation detail**
 
-The core engine is locally bounded, but [`_shake`](submission_v39/myalgorithm.py#L1982) removes 12.5% of all blocks by default, and Phase 4 performs complete baseline and assignment reconstruction starts through [`_restart_variant`](submission_v39/myalgorithm.py#L2191).
+The core engine is locally bounded, but [`_shake`](archive/submissions/submission_v39/myalgorithm.py#L1982) removes 12.5% of all blocks by default, and Phase 4 performs complete baseline and assignment reconstruction starts through [`_restart_variant`](archive/submissions/submission_v39/myalgorithm.py#L2191).
 
 **Verdict**
 
@@ -122,7 +122,7 @@ The solver constructs a bay assignment and then primarily optimizes within each 
 
 **Implementation detail**
 
-[`_try_place_block`](submission_v39/myalgorithm.py#L1056) enumerates every bay unless `restrict_bay` is supplied. The ordinary reinsertion call at [`_reinsertion_sweep`](submission_v39/myalgorithm.py#L1347) is unrestricted. [`_bay_rebalance_pass`](submission_v39/myalgorithm.py#L2645) additionally performs explicit cross-bay relocation and swaps.
+[`_try_place_block`](archive/submissions/submission_v39/myalgorithm.py#L1056) enumerates every bay unless `restrict_bay` is supplied. The ordinary reinsertion call at [`_reinsertion_sweep`](archive/submissions/submission_v39/myalgorithm.py#L1347) is unrestricted. [`_bay_rebalance_pass`](archive/submissions/submission_v39/myalgorithm.py#L2645) additionally performs explicit cross-bay relocation and swaps.
 
 **Verdict**
 
@@ -144,7 +144,7 @@ The solver follows a placement-first, timing-second decomposition.
 
 **Implementation detail**
 
-For every candidate placement, [`_scan_classic`](submission_v39/myalgorithm.py#L942) computes a timing slot before comparing the combined placement score. [`_try_place_block`](submission_v39/myalgorithm.py#L1056) selects across the resulting placement-time pairs. CP-SAT jointly selects candidate positions and integer times in [`_solve_window`](submission_v39/cpsat_repair.py#L141).
+For every candidate placement, [`_scan_classic`](archive/submissions/submission_v39/myalgorithm.py#L942) computes a timing slot before comparing the combined placement score. [`_try_place_block`](archive/submissions/submission_v39/myalgorithm.py#L1056) selects across the resulting placement-time pairs. CP-SAT jointly selects candidate positions and integer times in [`_solve_window`](archive/submissions/submission_v39/cpsat_repair.py#L141).
 
 **Verdict**
 
@@ -168,7 +168,7 @@ Every solver path forces `exit = entry + processing`, leaving flexible residence
 
 **Implementation detail**
 
-The baseline and engine do force equality in [`_find_earliest_slot`](submission_v39/baseline_greedy.py#L175). The checker permits `exit-entry >= processing` at [`check_feasibility`](submission_v39/utils.py#L1126). CP repair uses `exit >= entry + processing` in [`_solve_window`](submission_v39/cpsat_repair.py#L141).
+The baseline and engine do force equality in [`_find_earliest_slot`](archive/submissions/submission_v39/baseline_greedy.py#L175). The checker permits `exit-entry >= processing` at [`check_feasibility`](archive/submissions/submission_v39/utils.py#L1126). CP repair uses `exit >= entry + processing` in [`_solve_window`](archive/submissions/submission_v39/cpsat_repair.py#L141).
 
 **Verdict**
 
@@ -188,7 +188,7 @@ Every solver version restricts timing to `{release} ∪ {existing exits}`.
 
 **Implementation detail**
 
-The production baseline and engine use exactly that set in [`_find_earliest_slot`](submission_v39/baseline_greedy.py#L175), and the compiled kernel mirrors it in [`fastslot.c`](dev/fastslot.c#L274). CP-SAT uses unrestricted integer entry and exit variables in [`_solve_window`](submission_v39/cpsat_repair.py#L141).
+The production baseline and engine use exactly that set in [`_find_earliest_slot`](archive/submissions/submission_v39/baseline_greedy.py#L175), and the compiled kernel mirrors it in [`fastslot.c`](dev/fastslot.c#L274). CP-SAT uses unrestricted integer entry and exit variables in [`_solve_window`](archive/submissions/submission_v39/cpsat_repair.py#L141).
 
 **Verdict**
 
@@ -208,7 +208,7 @@ All diversification is forced through one identical constructive decoder.
 
 **Implementation detail**
 
-Shakes and assignment starts share `_try_place_block`, but [`_legacy_iteration`](submission_v39/myalgorithm.py#L2076) invokes a separate legacy greedy implementation. Conservative reconstruction also alters slot semantics for the full reconstruction.
+Shakes and assignment starts share `_try_place_block`, but [`_legacy_iteration`](archive/submissions/submission_v39/myalgorithm.py#L2076) invokes a separate legacy greedy implementation. Conservative reconstruction also alters slot semantics for the full reconstruction.
 
 **Verdict**
 
@@ -230,10 +230,10 @@ An `OPTIMAL` result from a CP repair means that the corresponding local-search a
 
 The CP model:
 
-- caps placement candidates in [`_candidates`](submission_v39/cpsat_repair.py#L38);
-- selects one tardiest bay and one top-tardy window in [`_select_window`](submission_v39/cpsat_repair.py#L212);
+- caps placement candidates in [`_candidates`](archive/submissions/submission_v39/cpsat_repair.py#L38);
+- selects one tardiest bay and one top-tardy window in [`_select_window`](archive/submissions/submission_v39/cpsat_repair.py#L212);
 - freezes every exterior block; and
-- accepts both `OPTIMAL` and `FEASIBLE` in [`_solve_window`](submission_v39/cpsat_repair.py#L141) without returning solver status to the caller.
+- accepts both `OPTIMAL` and `FEASIBLE` in [`_solve_window`](archive/submissions/submission_v39/cpsat_repair.py#L141) without returning solver status to the caller.
 
 The cross-bay prototype adds selected bays and similarly capped candidates in [`_select_window_xbay`](dev/xbay_repair.py#L194).
 
@@ -275,7 +275,7 @@ Historical Phase-1.5 results provide evidence about conflict-aware Z1+Z2+Z3 assi
 
 **Implementation detail**
 
-The official Z3 calculation is `max(preference)-chosen_preference` in [`_compute_objective_approx`](submission_v39/myalgorithm.py#L820). The MIP minimizes chosen preference directly in [`_gurobi_bay_assign`](submission_v39/myalgorithm.py#L1634). Its complete constraint builder at [`_gurobi_add_constraints`](submission_v39/myalgorithm.py#L1613) has no bay-fit constraints. [`_apply_bay_hints`](submission_v39/myalgorithm.py#L1732) may realize a different bay from the MIP selection.
+The official Z3 calculation is `max(preference)-chosen_preference` in [`_compute_objective_approx`](archive/submissions/submission_v39/myalgorithm.py#L820). The MIP minimizes chosen preference directly in [`_gurobi_bay_assign`](archive/submissions/submission_v39/myalgorithm.py#L1634). Its complete constraint builder at [`_gurobi_add_constraints`](archive/submissions/submission_v39/myalgorithm.py#L1613) has no bay-fit constraints. [`_apply_bay_hints`](archive/submissions/submission_v39/myalgorithm.py#L1732) may realize a different bay from the MIP selection.
 
 **Verdict**
 
@@ -295,7 +295,7 @@ A phase that adopts only strict full-objective improvements cannot hurt the solv
 
 **Implementation detail**
 
-Candidate adoption is strict, but [`_tail_phases`](submission_v39/myalgorithm.py#L2911) shortens Phase 4 to reserve CP, retiming, and cross-bay time. [`_phase_gurobi`](submission_v39/myalgorithm.py#L1688) consumes time before the engine even when its result is rejected.
+Candidate adoption is strict, but [`_tail_phases`](archive/submissions/submission_v39/myalgorithm.py#L2911) shortens Phase 4 to reserve CP, retiming, and cross-bay time. [`_phase_gurobi`](archive/submissions/submission_v39/myalgorithm.py#L1688) consumes time before the engine even when its result is rejected.
 
 **Verdict**
 
@@ -315,7 +315,7 @@ Decision-equivalent acceleration necessarily permits more useful descent and the
 
 **Implementation detail**
 
-The source itself acknowledges end-to-end wall-clock coupling near [`_load_compiled_slot`](submission_v39/myalgorithm.py#L318). Construction deadlines, engine slices, plateau behavior, and the Phase-4 loop at [`_phase_restarts`](submission_v39/myalgorithm.py#L2222) are time-dependent.
+The source itself acknowledges end-to-end wall-clock coupling near [`_load_compiled_slot`](archive/submissions/submission_v39/myalgorithm.py#L318). Construction deadlines, engine slices, plateau behavior, and the Phase-4 loop at [`_phase_restarts`](archive/submissions/submission_v39/myalgorithm.py#L2222) are time-dependent.
 
 **Verdict**
 
@@ -357,7 +357,7 @@ The research-harness result transfers to the current solver and should be treate
 
 **Implementation detail**
 
-[`full_validation.py`](research/full_validation.py#L34) uses v26, a custom constructor, cap 20, and fixed engine budget. v27 integrated the seed through [`_order_seed_iteration`](submission_v27/myalgorithm.py#L2013). The v39 restart dispatcher at [`_restart_variant`](submission_v39/myalgorithm.py#L2191) contains no order-seed branch.
+[`full_validation.py`](research/full_validation.py#L34) uses v26, a custom constructor, cap 20, and fixed engine budget. v27 integrated the seed through [`_order_seed_iteration`](archive/submissions/submission_v27/myalgorithm.py#L2013). The v39 restart dispatcher at [`_restart_variant`](archive/submissions/submission_v39/myalgorithm.py#L2191) contains no order-seed branch.
 
 **Verdict**
 
@@ -377,7 +377,7 @@ The repository has a working fixed-layout global retimer whose marginal value ha
 
 **Implementation detail**
 
-[`_parse_solution`](submission_v39/myalgorithm.py#L734) returns assignment keys `entry` and `exit`. [`cp_retime.retime`](submission_v39/cp_retime.py#L106) reads and writes `entry_time` and `exit_time`. [`_phase_cp_retime`](submission_v39/myalgorithm.py#L2957) catches the resulting exception and keeps the incumbent. The phase is disabled by default.
+[`_parse_solution`](archive/submissions/submission_v39/myalgorithm.py#L734) returns assignment keys `entry` and `exit`. [`cp_retime.retime`](archive/submissions/submission_v39/cp_retime.py#L106) reads and writes `entry_time` and `exit_time`. [`_phase_cp_retime`](archive/submissions/submission_v39/myalgorithm.py#L2957) catches the resulting exception and keeps the incumbent. The phase is disabled by default.
 
 **Verdict**
 
@@ -467,59 +467,59 @@ For a fixed bay assignment:
 - Z1 and Z3 are block-separable; and
 - only Z2 couples bay loads.
 
-Evidence: [`check_feasibility`](submission_v39/utils.py#L1141) and its objective computation at [`utils.py`](submission_v39/utils.py#L1397).
+Evidence: [`check_feasibility`](archive/submissions/submission_v39/utils.py#L1141) and its objective computation at [`utils.py`](archive/submissions/submission_v39/utils.py#L1397).
 
 This establishes a mathematical decomposition, not the superiority of any decomposition algorithm.
 
 ### V2. The normal reinsertion primitive searches every bay
 
-Evidence: [`_try_place_block`](submission_v39/myalgorithm.py#L1056) and its unrestricted use in [`_reinsertion_sweep`](submission_v39/myalgorithm.py#L1347).
+Evidence: [`_try_place_block`](archive/submissions/submission_v39/myalgorithm.py#L1056) and its unrestricted use in [`_reinsertion_sweep`](archive/submissions/submission_v39/myalgorithm.py#L1347).
 
 ### V3. The dominant placement domain is bounding-box edge contacts
 
-Evidence: [`_candidate_positions`](submission_v39/baseline_greedy.py#L104), [`_gen_candidates`](submission_v39/myalgorithm.py#L902), and [`fastcand.c`](dev/fastcand.c#L77).
+Evidence: [`_candidate_positions`](archive/submissions/submission_v39/baseline_greedy.py#L104), [`_gen_candidates`](archive/submissions/submission_v39/myalgorithm.py#L902), and [`fastcand.c`](dev/fastcand.c#L77).
 
 ### V4. Engine candidates are capped before timing evaluation
 
 The engine ranks placement candidates using time-blind AABB overlap, top-y, and x/y, then keeps 16 per orientation before running the timing kernel.
 
-Evidence: [`_rank_and_cap_candidates`](submission_v39/myalgorithm.py#L882).
+Evidence: [`_rank_and_cap_candidates`](archive/submissions/submission_v39/myalgorithm.py#L882).
 
 ### V5. The dominant timing kernel uses release plus existing exits
 
-Evidence: [`_find_earliest_slot`](submission_v39/baseline_greedy.py#L175) and [`fastslot.c`](dev/fastslot.c#L274).
+Evidence: [`_find_earliest_slot`](archive/submissions/submission_v39/baseline_greedy.py#L175) and [`fastslot.c`](dev/fastslot.c#L274).
 
 ### V6. The engine uses exact processing duration
 
-Evidence: [`_find_earliest_slot`](submission_v39/baseline_greedy.py#L211).
+Evidence: [`_find_earliest_slot`](archive/submissions/submission_v39/baseline_greedy.py#L211).
 
 This is not universal because CP permits longer residence.
 
 ### V7. Same-time operation order is fixed by serialization
 
-Evidence: [`_build_operations`](submission_v39/myalgorithm.py#L781). The official checker permits other within-type orders and replays the supplied list.
+Evidence: [`_build_operations`](archive/submissions/submission_v39/myalgorithm.py#L781). The official checker permits other within-type orders and replays the supplied list.
 
 ### V8. Core engine moves are strict-improving, while restarts may traverse worse or infeasible states
 
-Evidence: [`_reinsertion_sweep`](submission_v39/myalgorithm.py#L1306), [`_shake`](submission_v39/myalgorithm.py#L1982), and [`_phase_restarts`](submission_v39/myalgorithm.py#L2222).
+Evidence: [`_reinsertion_sweep`](archive/submissions/submission_v39/myalgorithm.py#L1306), [`_shake`](archive/submissions/submission_v39/myalgorithm.py#L1982), and [`_phase_restarts`](archive/submissions/submission_v39/myalgorithm.py#L2222).
 
 ### V9. CP repair is a finite restricted model
 
 It uses capped placements, selected windows, selected bays, and a frozen exterior. Status provenance is discarded in the production path.
 
-Evidence: [`cpsat_repair.py`](submission_v39/cpsat_repair.py#L38) and [`xbay_repair.py`](dev/xbay_repair.py#L194).
+Evidence: [`cpsat_repair.py`](archive/submissions/submission_v39/cpsat_repair.py#L38) and [`xbay_repair.py`](dev/xbay_repair.py#L194).
 
 ### V10. Phase-1.5 has objective and feasibility-fidelity defects
 
 The preference term has the wrong direction, bay-fit constraints are absent, and realization can differ from the selected MIP bay.
 
-Evidence: [`_gurobi_bay_assign`](submission_v39/myalgorithm.py#L1634) and [`_apply_bay_hints`](submission_v39/myalgorithm.py#L1732).
+Evidence: [`_gurobi_bay_assign`](archive/submissions/submission_v39/myalgorithm.py#L1634) and [`_apply_bay_hints`](archive/submissions/submission_v39/myalgorithm.py#L1732).
 
 ### V11. Phase opportunity cost is real in the implementation
 
 Tail phases reserve time from Phase 4, and Phase-1.5 consumes pre-engine time even when rejected.
 
-Evidence: [`_tail_phases`](submission_v39/myalgorithm.py#L2911) and [`_phase_gurobi`](submission_v39/myalgorithm.py#L1688).
+Evidence: [`_tail_phases`](archive/submissions/submission_v39/myalgorithm.py#L2911) and [`_phase_gurobi`](archive/submissions/submission_v39/myalgorithm.py#L1688).
 
 ### V12. Existing convergence instrumentation is invalid
 
@@ -531,11 +531,11 @@ Evidence: [`full40.py`](dev/full40.py#L33).
 
 ### V14. The current solver does not contain the v27 order seeds
 
-Evidence: v27 [`_restart_variant`](submission_v27/myalgorithm.py#L2057) versus v39 [`_restart_variant`](submission_v39/myalgorithm.py#L2191).
+Evidence: v27 [`_restart_variant`](archive/submissions/submission_v27/myalgorithm.py#L2057) versus v39 [`_restart_variant`](archive/submissions/submission_v39/myalgorithm.py#L2191).
 
 ### V15. Current CP retiming is disabled and schema-incompatible
 
-Evidence: [`_phase_cp_retime`](submission_v39/myalgorithm.py#L2957) and [`cp_retime.retime`](submission_v39/cp_retime.py#L106).
+Evidence: [`_phase_cp_retime`](archive/submissions/submission_v39/myalgorithm.py#L2957) and [`cp_retime.retime`](archive/submissions/submission_v39/cp_retime.py#L106).
 
 ---
 

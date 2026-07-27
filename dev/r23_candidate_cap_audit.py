@@ -12,7 +12,7 @@ global objective gates. This file only tests whether cap truncation error exists
 inside the current bounding-box-contact representation.
 
 Environment:
-  SUB=submission_v39
+  SUB=archive/submissions/submission_v39
   INSTS=31,38,40
   T=45
   MAX_AUDITS=200
@@ -276,7 +276,7 @@ def run_instance(module, original_try, inst: int, budget: float,
 
 
 def main():
-    sub = os.environ.get("SUB", "submission_v39")
+    sub = os.environ.get("SUB", "archive/submissions/submission_v39")
     instances = [
         int(part) for part in os.environ.get("INSTS", "31,38,40").split(",")
         if part.strip()

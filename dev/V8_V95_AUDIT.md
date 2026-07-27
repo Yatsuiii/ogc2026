@@ -14,16 +14,16 @@ Date: 2026-07-17
 
 Integrity findings:
 
-- `submission_v21/` was edited after `submission_v21.zip`; its SHA differs. The ZIP is the
+- `archive/submissions/submission_v21/` was edited after `archive/artifacts/submission_v21.zip`; its SHA differs. The ZIP is the
   historical source.
-- `submission_v44.zip` has `myalgorithm.py` under a subdirectory, so it was packaged incorrectly.
-- `submission_v48/` contains a nested copy of `submission_v45/`; it is not a clean package.
-- `submission_v45`, v51, v52, v53, v54, and v55 have the same Python tree fingerprint. The
+- `archive/artifacts/submission_v44.zip` has `myalgorithm.py` under a subdirectory, so it was packaged incorrectly.
+- `archive/submissions/submission_v48/` contains a nested copy of `archive/submissions/submission_v45/`; it is not a clean package.
+- `archive/submissions/submission_v45`, v51, v52, v53, v54, and v55 have the same Python tree fingerprint. The
   v51-v53 names describe run-time ablations, not distinct stored algorithms.
-- `submission_v70/` is a mutable directory with no frozen ZIP. Several different v70 full-40
+- `archive/submissions/submission_v70/` is a mutable directory with no frozen ZIP. Several different v70 full-40
   files therefore cannot be assigned to one reproducible source snapshot.
 - v71-v80 and v92 source trees are absent. Some v71-v77 result JSONs survive in quarantine.
-- `submission_v81.zip` exactly matches `submission_v81/`; `submission_v95_dense_split15.zip`
+- `archive/artifacts/submission_v81.zip` exactly matches `archive/submissions/submission_v81/`; `archive/artifacts/submission_v95_dense_split15.zip`
   exactly matches its directory.
 
 ## Quantitative summary

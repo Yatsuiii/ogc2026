@@ -1,4 +1,4 @@
-"""Instrumented replica of submission_v102_router's pre-core stages.
+"""Instrumented replica of the archived submission_v102_router pre-core stages.
 
 Replays the exact stage sequence and budget arithmetic of `myalgorithm.algorithm`
 (baseline probe -> rung-0 construct -> polish -> ratio decision -> settle) with
@@ -18,7 +18,7 @@ import sys
 import time
 
 ROOT = "/home/Yatsuiii/ogc2026"
-SUB = os.path.join(ROOT, "submission_claude_v102_work")
+SUB = os.path.join(ROOT, "archive/workspaces/submission_claude_v102_work")
 sys.path.insert(0, SUB)
 
 import _access_graph as access  # noqa: E402

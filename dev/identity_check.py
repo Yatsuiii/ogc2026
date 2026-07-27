@@ -43,8 +43,8 @@ if __name__ == "__main__":
     tl = float(sys.argv[2]) if len(sys.argv) > 2 else 120
     os.environ["OGC_FASTSLOT_SO"] = os.path.join(
         HERE, "_fastslot.cpython-314-x86_64-linux-gnu.so")
-    f27, o27 = run("submission_v27", name, tl)
-    f28, o28 = run("submission_v28", name, tl)
+    f27, o27 = run("archive/submissions/submission_v27", name, tl)
+    f28, o28 = run("archive/submissions/submission_v28", name, tl)
     ok = (f27 == f28 and o27 == o28)
     print(f"{name}: {'IDENTICAL' if ok else 'DIFFER !!'}  v27=({f27},{o27})  v28=({f28},{o28})",
           flush=True)

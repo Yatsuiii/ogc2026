@@ -1,8 +1,8 @@
 # v99 race portfolio — deliverable report (2026-07-17)
 
-Artifact: `submission_v99_race_portfolio.zip`
+Artifact: `archive/artifacts/submission_v99_race_portfolio.zip`
 sha256: `210db38015577528b80353ae084f65d4dd046b85cc5d11616118815a0ae21af6`
-Working dir: `submission_v99_race_portfolio/` · logs `dev/v99/logs/` · measurements `dev/v99/MEASUREMENTS.md`
+Working dir: `archive/submissions/submission_v99_race_portfolio/` · logs `dev/v99/logs/` · measurements `dev/v99/MEASUREMENTS.md`
 
 ## What v99 is
 An anytime two-basin **keep-best portfolio** in one process:

@@ -9,7 +9,7 @@ import sysconfig
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXT_SUFFIX = sysconfig.get_config_var("EXT_SUFFIX")
 SO = os.path.join(HERE, f"_fastcand{EXT_SUFFIX}")
-OUT = os.environ.get("OGC_FASTCAND_BLOB_OUT", os.path.join(HERE, "..", "submission_v43", "_fastcand_blob.py"))
+OUT = os.environ.get("OGC_FASTCAND_BLOB_OUT", os.path.join(HERE, "..", "archive/submissions/submission_v43", "_fastcand_blob.py"))
 KEY = b"ogc2026-shipyard-xormask-v2"
 
 so = open(SO, "rb").read()

@@ -10,7 +10,7 @@ change is gated by full check_feasibility and adopted only if the COMBINED objec
 Read: accepts real moves -> tiebreak drops -> the unified reassignment optimizer is a live, monotone,
 shippable lever (targets P1). ~0 accepted / no drop -> geometry truly bounds the tiebreak -> dead.
 
-Env: INST(2), DIR(instances), SUB(submission_v26), T(40), MIPT(30), PASSES(2). Run: python dev/tiebreak_swap.py
+Env: INST(2), DIR(instances), SUB(archive/submissions/submission_v26), T(40), MIPT(30), PASSES(2). Run: python dev/tiebreak_swap.py
 """
 import json
 import os
@@ -24,7 +24,7 @@ _SOLVER = "gurobi" if importlib.util.find_spec("gurobipy") else "xpress"
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.environ.get("INST", "2")
 DIR = os.environ.get("DIR", os.path.join(HERE, "instances"))
-SUB = os.environ.get("SUB", "submission_v26")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v26")
 T = float(os.environ.get("T", "40"))
 MIPT = float(os.environ.get("MIPT", "30"))
 PASSES = int(os.environ.get("PASSES", "2"))

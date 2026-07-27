@@ -5,8 +5,8 @@ then fail fast if any dense-risk probe regresses. This is meant as a cheap
 pre-flight check before any full-40 run.
 
 Usage:
-  python3 dev/p2_guardrail.py submission_v70 submission_v75_p2_ctor
-  python3 dev/p2_guardrail.py submission_v70 submission_v75_p2_ctor --time 60
+  python3 dev/p2_guardrail.py archive/submissions/submission_v70 _quarantine_failed/submissions/submission_v75_p2_ctor
+  python3 dev/p2_guardrail.py archive/submissions/submission_v70 _quarantine_failed/submissions/submission_v75_p2_ctor --time 60
 """
 from __future__ import annotations
 

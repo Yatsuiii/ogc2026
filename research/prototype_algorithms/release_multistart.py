@@ -27,7 +27,7 @@ if RES not in sys.path:
 
 from ogc_lib import ROOT, load  # noqa: E402
 
-SUB = os.path.join(ROOT, "submission_v26")
+SUB = os.path.join(ROOT, "archive/submissions/submission_v26")
 if SUB not in sys.path:
     sys.path.insert(0, SUB)
 with contextlib.redirect_stdout(io.StringIO()):

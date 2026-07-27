@@ -13,7 +13,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUB = os.environ.get("SUB", os.path.join(ROOT, "submission_v81"))
+SUB = os.environ.get("SUB", os.path.join(ROOT, "archive/submissions/submission_v81"))
 if SUB not in sys.path:
     sys.path.insert(0, SUB)
 

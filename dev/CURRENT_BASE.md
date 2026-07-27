@@ -4,8 +4,8 @@ Updated: 2026-07-18
 
 ## Canonical base
 
-- Artifact: `submission_v102_router.zip`
-- Working tree: `submission_v102_router_work/` (immutable reference)
+- Artifact: `archive/artifacts/submission_v102_router.zip`
+- Working tree: `archive/workspaces/submission_v102_router_work/` (immutable reference)
 - Next experimental tree: fork v102 into a new versioned directory
 - SHA256: `ca1fe266730206af6e0ccc5292ddba576cf39ca7836b448c27df6e503af641ab`
 - Full-40 result: `dev/full40_v102_router_300.json`

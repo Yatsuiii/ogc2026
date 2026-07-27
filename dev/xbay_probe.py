@@ -20,7 +20,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "submission_v16"))
+sys.path.insert(0, os.path.join(HERE, "..", "archive/submissions/submission_v16"))
 sys.path.insert(0, HERE)
 
 import myalgorithm as M  # noqa: E402

@@ -575,7 +575,7 @@ result was mixed rather than production-safe:
 | P5 | 22,343,786 | 22,566,206 | +1.00% |
 | P6 | 50,178,384 | 49,226,908 | -1.90% |
 
-The submitted zip matched the local `submission_v42/` tree. Therefore this was not a stale-zip
+The submitted zip matched the local `archive/submissions/submission_v42/` tree. Therefore this was not a stale-zip
 failure. Conservative interpretation: R2.2c found real local opportunity, but the always-on
 production integration changed the full wall-clock-coupled trajectory and regressed P3/P5. Treat
 R2.2c as a mixed board result, not as a safe default production feature.
@@ -606,7 +606,7 @@ always evaluates the production cap path and applies `MIN_FULL` only to the extr
 
 **Corrected attribution run**
 
-Configuration: `submission_v39`, `OGC_GUROBI=0`, `OGC_CPSAT=0`, engine-only from trivial feasible,
+Configuration: `archive/submissions/submission_v39`, `OGC_GUROBI=0`, `OGC_CPSAT=0`, engine-only from trivial feasible,
 30 seconds per instance, first 150 `_try_place_block` calls audited, `MIN_FULL=17`.
 
 | instance | audited calls | evaluated orientations | truncation errors | max placement-score delta | mean delta | worst recovered rank | final feasible |
@@ -659,7 +659,7 @@ were run serially.
 
 **Smoke: first five any-delta replacements**
 
-Configuration: `submission_v39`, prob31, `OGC_MAX_OUTER=1`, `OGC_SLICE_PASSES=1`,
+Configuration: `archive/submissions/submission_v39`, prob31, `OGC_MAX_OUTER=1`, `OGC_SLICE_PASSES=1`,
 `OGC_PLATEAU=0`, no restarts, no Gurobi/CP, `MAX_REPLACEMENTS=5`, `MIN_DELTA=1e-6`.
 
 | arm | objective | Z1 | elapsed | notes |
@@ -719,7 +719,7 @@ block counts, candidate counts, horizon, model scope, model objective, and the o
 
 **Code audit findings**
 
-- `submission_v39/cpsat_repair.py::_solve_window` accepts both `OPTIMAL` and `FEASIBLE`, but
+- `archive/submissions/submission_v39/cpsat_repair.py::_solve_window` accepts both `OPTIMAL` and `FEASIBLE`, but
   returns only `{bid: (x, y, oi, entry, exit)}`. It discards status, bound, solver objective,
   candidate counts, selected/frozen block IDs, and horizon.
 - `dev/xbay_repair.py::_solve_window_xbay` prints status/objective/bound/relocated only when
@@ -729,7 +729,7 @@ block counts, candidate counts, horizon, model scope, model objective, and the o
 
 **Representative provenance run**
 
-Configuration: `submission_v39`, engine-only incumbent from trivial feasible, `OGC_GUROBI=0`,
+Configuration: `archive/submissions/submission_v39`, engine-only incumbent from trivial feasible, `OGC_GUROBI=0`,
 `OGC_CPSAT=0`, `CPSAT_T=20`, within-bay `WIN=15 CANDS=6`, cross-bay `XWIN=8 XCANDS=8 ALT=1 DST=0`.
 
 Raw artifacts:
@@ -806,7 +806,7 @@ objectives.
 
 **60-second screen**
 
-Configuration: `submission_v39`, `OGC_GUROBI=0`, instances prob31/38/40, one repeat.
+Configuration: `archive/submissions/submission_v39`, `OGC_GUROBI=0`, instances prob31/38/40, one repeat.
 
 `OGC_CPSAT=0`:
 
@@ -826,7 +826,7 @@ Configuration: `submission_v39`, `OGC_GUROBI=0`, instances prob31/38/40, one rep
 
 **300-second CP-SAT ablation**
 
-Configuration: `submission_v39`, `OGC_GUROBI=0`, `OGC_CPSAT=0`, instances prob31/38/40,
+Configuration: `archive/submissions/submission_v39`, `OGC_GUROBI=0`, `OGC_CPSAT=0`, instances prob31/38/40,
 one repeat.
 
 | instance | default | CP disabled | delta |
@@ -870,7 +870,7 @@ moves without disturbing successful cap-16 decisions.
 
 **Implementation**
 
-Added an opt-in implementation to `submission_v43/myalgorithm.py` only. It starts from v39 and
+Added an opt-in implementation to `archive/submissions/submission_v43/myalgorithm.py` only. It starts from v39 and
 does not modify `baseline_greedy.py` or `utils.py`.
 
 Mechanism:
@@ -1034,8 +1034,8 @@ No solver source changed.
 
 **Validation design**
 
-- A = `submission_v39`
-- B = `submission_v39`
+- A = `archive/submissions/submission_v39`
+- B = `archive/submissions/submission_v39`
 - budget = 60 seconds
 - repeats = 3
 - instances = prob_1, prob_5, prob_9, prob_13, prob_18, prob_21, prob_26, prob_31,
@@ -1314,8 +1314,8 @@ All are **byte-identical per call** (memoize immutable geometry / vectorize an e
 | version | change | local evidence |
 |---|---|---|
 | **v15** (`submission/`) | numpy-vectorized candidate-overlap ranking (`_candidate_overlap_counts`) | byte-identical 1990/1990, 7.9× on that function (~15% of engine). |
-| **v16** (`submission_v16/`) | + `bounding_rect` per-instance memoization (monkeypatch on Block) | clean-machine: −28% prob_38 / −29% prob_40 bare engine @70s; ZERO regressions on prob_1/3/5/13 (ties byte-identical); more deterministic. **v16 dominates v15.** |
-| **v17** (`submission_v17/`) | + `_poly_from_verts` id-memoize (skip the LRU key rebuild) | ≈ v16 (−0.4% / tied at full budget; the −35% @70s was noise). **Marginal — recommend DROP, keep v16.** |
+| **v16** (`archive/submissions/submission_v16/`) | + `bounding_rect` per-instance memoization (monkeypatch on Block) | clean-machine: −28% prob_38 / −29% prob_40 bare engine @70s; ZERO regressions on prob_1/3/5/13 (ties byte-identical); more deterministic. **v16 dominates v15.** |
+| **v17** (`archive/submissions/submission_v17/`) | + `_poly_from_verts` id-memoize (skip the LRU key rebuild) | ≈ v16 (−0.4% / tied at full budget; the −35% @70s was noise). **Marginal — recommend DROP, keep v16.** |
 
 **THE UNRESOLVED, SERVER-ONLY QUESTION:** at full budget the speedups' net effect is unclear.
 Bare engine @180s default-plateau showed v16/v17 WORSE (prob_38 +134%) — but that test is unfair
@@ -1343,13 +1343,13 @@ verify_rank.py (numpy identity proof) · v16_ab.py / v17_ab.py (speedup A/Bs) ·
 ## 2026-07-07 — v43 Python 3.14 full-40 validation
 
 Environment was switched to Python 3.14.6 for the active project. The previous Python 3.14
-segfault was traced to stale cp312 masked native blobs being loaded by `submission_v43`; all three
+segfault was traced to stale cp312 masked native blobs being loaded by `archive/submissions/submission_v43`; all three
 native extensions were rebuilt for cp314 and re-masked into v43.
 
 Validation command:
 
 ```text
-PYTHONHASHSEED=0 OGC_GUROBI=0 python dev/full40.py submission_v43 dev/full40_v43_py314_300.json 300 8
+PYTHONHASHSEED=0 OGC_GUROBI=0 python dev/full40.py archive/submissions/submission_v43 dev/full40_v43_py314_300.json 300 8
 ```
 
 Result:
@@ -1486,18 +1486,18 @@ Conservative conclusion:
 
 ## 2026-07-07 — v43 server-safe packaging
 
-- Patched `submission_v43/myalgorithm.py` so the masked native loaders pick the ABI-matched
+- Patched `archive/submissions/submission_v43/myalgorithm.py` so the masked native loaders pick the ABI-matched
   blob set explicitly: `_fast*_blob.py` on Python 3.14, `_fast*_blob_py312.py` on Python 3.12.
-- Repacked the current `submission_v43/` tree into `/tmp/submission_v43_server_ready.zip`.
+- Repacked the current `archive/submissions/submission_v43/` tree into `/tmp/submission_v43_server_ready.zip`.
 - Isolated-extract smoke on the zip under Python 3.14 succeeded on `prob_1`:
   `obj=40243.0 Z1=0.0 Z2=149.0 Z3=196.0 [47s fastslot=C]`.
 
 ## 2026-07-08 — MIP fixed-layout retime oracle (full-40 gate)
 
-- Added `submission_v43/mip_retime.py`: an Xpress window-retiming oracle over a fixed bay
+- Added `archive/submissions/submission_v43/mip_retime.py`: an Xpress window-retiming oracle over a fixed bay
   layout. It re-optimizes entry/exit times for the tardiest window in one bay and keeps a
   change only if the official checker strictly improves the total objective.
-- Wired it behind `OGC_MIP_RETIME=1` in `submission_v43/myalgorithm.py`, leaving the shipped
+- Wired it behind `OGC_MIP_RETIME=1` in `archive/submissions/submission_v43/myalgorithm.py`, leaving the shipped
   default unchanged.
 - Full-40 / 300s comparison:
   - vs `v43`: `210,166,406` vs `210,904,653` total objective, a gain of `738,247`
@@ -1508,7 +1508,7 @@ Conservative conclusion:
 
 ## 2026-07-08 — MIP retime default-promotion check
 
-- Temporarily changed `submission_v43/myalgorithm.py` so `OGC_MIP_RETIME` defaulted to on.
+- Temporarily changed `archive/submissions/submission_v43/myalgorithm.py` so `OGC_MIP_RETIME` defaulted to on.
 - Re-ran the full-40 / 300s gate on the default configuration:
   - total objective: `211,210,087`
   - vs baseline `v43` (`210,904,653`): regression of `305,434`
@@ -1538,20 +1538,20 @@ Conservative conclusion:
 - Verdict: **PASS**. The tightened MIP-retime operating point is the first default
   configuration in this chain that improves the full-40 gate over both `v43` and `v39`.
 
-## 2026-07-08 — submission_v44 frozen and packaged for Python 3.14
+## 2026-07-08 — archive/submissions/submission_v44 frozen and packaged for Python 3.14
 
-- Copied the current Python 3.14-safe solver tree into `submission_v44/`.
+- Copied the current Python 3.14-safe solver tree into `archive/submissions/submission_v44/`.
 - Frozen defaults match the validated MIP-retime operating point:
   - `OGC_MIP_RETIME=1`
   - `OGC_MIP_RETIME_T=8`
   - `OGC_MIP_RETIME_WIN=10`
   - `OGC_MIP_RETIME_FRAC=0.08`
-- Full-40 / 300s validation for `submission_v44`:
+- Full-40 / 300s validation for `archive/submissions/submission_v44`:
   - total objective: `209,626,041`
   - vs `v43` (`210,904,653`): improvement of `1,278,612`
   - vs `v39` (`211,770,274`): improvement of `2,144,233`
   - per-instance comparison against `v43`: `7` wins / `6` losses / `27` ties
-- Packaged as `submission_v44.zip`.
+- Packaged as `archive/artifacts/submission_v44.zip`.
 
 ## 2026-07-08 — v45 loss-attribution check (MIP reserve removed)
 
@@ -1569,7 +1569,7 @@ Conservative conclusion:
 - Verdict: reserve removal is a net improvement over the tuned reserve, but it does not
   eliminate all losses. The remaining losses are a mix of oracle-value losses and
   budget-split effects.
-- Frozen as `submission_v45/` and `submission_v45.zip`.
+- Frozen as `archive/submissions/submission_v45/` and `archive/artifacts/submission_v45.zip`.
 
 ## 2026-07-08 — v45 batch-8 loss sensitivity spot check
 
@@ -1608,7 +1608,7 @@ Conservative conclusion:
 
 ## 2026-07-13 - v81 trusted reset and dense leftover-time ejection
 
-- Reset the active base to the user-supplied server-best `submission_v81.zip`; older
+- Reset the active base to the user-supplied server-best `archive/artifacts/submission_v81.zip`; older
   v70-v77 branches and quarantined results are not valid bases. Its local full-40 / 300s
   reference is `195,880,289` (`dev/full40_v81_base_300.json`).
 - Global CP-SAT LNS, cumulative-area construction, conservative 3D-box CP, alternate
@@ -1621,14 +1621,14 @@ Conservative conclusion:
 
 ### v88-v89: shallow repeated final ejection
 
-- `submission_v88_deep_eject` added one depth-7/K12 ejection sweep after `_tail_phases`,
+- `archive/submissions/submission_v88_deep_eject` added one depth-7/K12 ejection sweep after `_tail_phases`,
   consuming only naturally leftover time. It reserves no time and leaves the earlier v81
   trajectory unchanged.
 - Depth tuning disproved the assumption that deeper recursion is stronger under a wall
   budget. On the same saved prob27 incumbent: depth7/K12 gained 333,325 in 45s; depth5/K12
   gained 359,991 in 30s; depth3/K12 gained 877,776 in 30s; depth2/K12 reached the same
   877,776 gain in about 18s. Depth1, K8, and K16 were all worse.
-- `submission_v89_tuned_eject` therefore uses depth2/K12 and repeats sweeps until stalled
+- `archive/submissions/submission_v89_tuned_eject` therefore uses depth2/K12 and repeats sweeps until stalled
   or deadline. Direct checker-feasible incumbent improvements:
   - prob26: 16,388,675 -> 15,688,819 (-699,856)
   - prob27: 35,328,382 -> 34,450,606 (-877,776)
@@ -1643,7 +1643,7 @@ Conservative conclusion:
   instead of once per spatial candidate.
 - Validation: 0 mismatches across 24,600 shadowed calls. Prob27 reached the identical
   converged -877,776 result in under 12s versus about 18s with the prior C binary.
-- The binary was embedded in `submission_v90_tuned_cscan`, but a focused prob26 pipeline
+- The binary was embedded in `archive/submissions/submission_v90_tuned_cscan`, but a focused prob26 pipeline
   process exited with native signal 135 while other probes were active. Earlier concurrent
   native probes also produced signals 135/139. Cause is unresolved. **Do not submit v90 or
   backport its blob until an isolated stress run proves stability.**
@@ -1656,11 +1656,11 @@ Conservative conclusion:
   - prob26: 16,388,675 -> 15,363,672 (-1,025,003)
   - prob27: 35,328,382 -> 33,852,130 (-1,476,252)
   - prob38: 54,617,312 -> 53,407,581 (-1,209,731)
-- Slack-only and overlap-only rankings were weaker. `submission_v91_best` applies the
+- Slack-only and overlap-only rankings were weaker. `archive/submissions/submission_v91_best` applies the
   space-time ranking only during the final depth2/K12 repeated sweeps, then restores the
   original workload ranking. It is built on v89's established C blob, not v90's suspect
   binary, so the main v81 search trajectory is unchanged.
-- `submission_v91_best.zip` is root-layout, 15 files, cache-free, and compile/import checked.
+- `archive/artifacts/submission_v91_best.zip` is root-layout, 15 files, cache-free, and compile/import checked.
 
 ### v91 focused-integrated validation at 300s (26/27/38)
 
@@ -1767,7 +1767,7 @@ Conservative conclusion:
   pipelines. It completed prob26, prob27, prob38, prob39, and prob31 without a native
   failure. The earlier signal 135 occurred during concurrent native experiments and has
   not reproduced in isolation. The binary remains exact on the prior 24,600-call shadow.
-- `submission_v93_fast_spacetime` combines that binary with v91's space-time final
+- `archive/submissions/submission_v93_fast_spacetime` combines that binary with v91's space-time final
   ejection. Focused results:
   - prob26: 15,363,672, byte-identical to v91 but 247s vs 282s;
   - prob27: 33,745,466 vs paired v91 34,087,766 (-342,300), with five final-ejection
@@ -1775,9 +1775,9 @@ Conservative conclusion:
 - prob38 still gave final ejection no time because Phase 7 consumed every natural tail
   second. A direct 10s optimized ejection from the integrated incumbent gained 644,871,
   establishing that the deadline ownership, not neighborhood exhaustion, was the blocker.
-- `submission_v94_dense_split` capped dense (`n>=200`) Phase 7 ten seconds before the
+- `archive/submissions/submission_v94_dense_split` capped dense (`n>=200`) Phase 7 ten seconds before the
   final deadline without moving Phase 4 earlier. prob38 improved 54,663,409 -> 54,502,261.
-- `submission_v95_dense_split15` increased that natural-slack split to 15s. Phase 7 still
+- `archive/submissions/submission_v95_dense_split15` increased that natural-slack split to 15s. Phase 7 still
   completed the same accepted moves, while final ejection completed two sweeps. Focused
   heavy results against the recorded v81 references:
   - prob26: 16,388,675 -> 15,363,672 (-1,025,003, -6.25%);
@@ -1868,9 +1868,9 @@ Conservative conclusion:
   and materially corrupted results; that is already fixed there (bypass gated on
   `was_keep`, described above). Audit closed within the 20-30 minute budget.
 
-### 2026-07-17: Stage 2 -- diverse full-construction population (`submission_v96_population`)
+### 2026-07-17: Stage 2 -- diverse full-construction population (`archive/submissions/submission_v96_population`)
 
-- Forked `submission_v95_dense_split15` -> `submission_v96_population` untouched (v95 stays
+- Forked `archive/submissions/submission_v95_dense_split15` -> `archive/submissions/submission_v96_population` untouched (v95 stays
   the protected reference arm). Added `constructors.py`: four full constructors, all
   building FROM EMPTY with the same C-accelerated placement kernel v95's own baseline uses
   (`bg._place_blocks` / `bg._find_earliest_slot`, patched to the C scan by importing
@@ -2291,9 +2291,9 @@ Conservative conclusion:
 
 ## AUTHORITATIVE CORRECTION (2026-07-17) — v97 access-graph owns hidden P2 = 31,368
 
-Any earlier METHODS_LOG note crediting the bad server v95 (`submission_v95_dense_split15.zip`)
+Any earlier METHODS_LOG note crediting the bad server v95 (`archive/artifacts/submission_v95_dense_split15.zip`)
 with the hidden-server P2 = 31,368 win is **corrected**: that win came from
-`submission_v97_access_graph_12m.zip` (sha256 `fe3e8a4e...`), the from-empty access-graph
+`archive/artifacts/submission_v97_access_graph_12m.zip` (sha256 `fe3e8a4e...`), the from-empty access-graph
 portfolio. v97 also produced local **prob_26 = 12,949,578**. The access-graph constructor is the
 proven new direction for the hidden-P2 mechanism. See SUBMISSION_LOG.md "AUTHORITATIVE CORRECTION
 (2026-07-17)" for the full artifact diff. Historical entries left intact for the reasoning trail.
@@ -2302,15 +2302,15 @@ proven new direction for the hidden-P2 mechanism. See SUBMISSION_LOG.md "AUTHORI
 
 ## 2026-07-18: v100/v101 throughput attempts rejected; v102 extreme-core router passes focused gate
 
-- `submission_v100_work`: exact top-k fused candidate scanning was proved 2,000/2,000
+- `archive/workspaces/submission_v100_work`: exact top-k fused candidate scanning was proved 2,000/2,000
   decision-identical on both prob26 and prob38. Repeated use of the existing one-winner C API was
   slower; a new one-pass native top-k kernel only cut prob26 construction by about 3.5%. Concurrent
   gates then reproduced native signals 135/139. The branch is experimental and must not ship.
-- `submission_v101_parallel_work`: full-budget access and core arms in separate forkserver workers
+- `archive/workspaces/submission_v101_parallel_work`: full-budget access and core arms in separate forkserver workers
   were strong when run alone (prob26 12,949,578; prob38 53,387,249), but a 12-worker stress gate
   crashed 5/6 parents with SIGSEGV/SIGBUS. Parallel native solving is incompatible with the local
   BATCH=8 protocol and is rejected.
-- `submission_v102_router_work`: safe sequential version. It precomputes the core's normal Phase-1
+- `archive/workspaces/submission_v102_router_work`: safe sequential version. It precomputes the core's normal Phase-1
   baseline, reuses that exact feasible seed later, and compares access rung0 to it. Access settlement
   is skipped only for an extreme core signal (`rung0 / baseline >= 0.90`); all ambiguous cases retain
   v99's access settlement. No instance IDs or static classifier.
@@ -2330,7 +2330,7 @@ proven new direction for the hidden-P2 mechanism. See SUBMISSION_LOG.md "AUTHORI
 
 ## 2026-07-18: v103 access-first router REJECTED — isolated-probe gate was misleading, full-40 regresses -1.38%
 
-`submission_v103_router_work`: restores access-first ordering (construct_rung0 before the core
+`archive/workspaces/submission_v103_router_work`: restores access-first ordering (construct_rung0 before the core
 baseline, matching v99), computes the core baseline afterward, and skips access settlement only
 when `rung0 / baseline >= 0.75`. Motivation was a focused single-instance probe gate (run one
 instance at a time, full CPU, no contention) showing p27 = 34,005,305 (a large win vs v102's
@@ -2466,7 +2466,7 @@ directly, bypassing the router) while its real BATCH=8 batch-mates ran concurren
 filler load, matching full40.py's actual contention exactly. Script: `dev/profile_contention.py`
 (spawns the target instance's 7 real batch-mates as subprocess filler, cProfiles the target's
 core-engine call in-process). Ran prob_27 (batch 25-32, T=110s) and prob_38 (batch 33-40,
-T=110s) on `submission_v102_router_work`.
+T=110s) on `archive/workspaces/submission_v102_router_work`.
 
 **Category breakdown (tottime as % of total wall, contended):**
 
@@ -2588,7 +2588,7 @@ persisted in-repo).
 ## 2026-07-18: CP-retime T=4 + hard guard REJECTED — passed the 4+4 proxy gate, FAILED the real full-40
 
 Per the narrowed request (worker-count axis closed; test budget removal instead), built
-`submission_v105_cpretime_work` (= v102 + a hard between-bay wall-clock guard in
+`archive/workspaces/submission_v105_cpretime_work` (= v102 + a hard between-bay wall-clock guard in
 `cp_retime.retime()`: caps total phase time at `per_bay_t * n_bays * 1.5`, checked via
 Python's own `time.monotonic()` independent of CP-SAT's internal `max_time_in_seconds`
 watchdog, which the prior audit showed becomes unreliable under contention). Tested two
@@ -2605,7 +2605,7 @@ used for the worker-count audit, T=300s:
   raw post-engine value exactly (56,257,423), meaning nothing after Phase 2 improved it at
   all without CP re-timing.
 
-Per protocol (T=4 won), integrated it into `submission_v106_cpretime_t4` (= v102 +
+Per protocol (T=4 won), integrated it into `archive/submissions/submission_v106_cpretime_t4` (= v102 +
 `cp_retime.py`'s hard guard + default `OGC_CP_RETIME_T` changed 15 -> 4) and ran the REAL
 full-40 T=300/BATCH=8 gate (not a proxy).
 
@@ -2630,8 +2630,8 @@ full-40 confirmation, exactly as `feedback_full40_yardstick` and the v103 postmo
 established; this session re-learned it for a cheaper (4-cell) proxy rather than a
 single-instance one.
 
-**Verdict: v102 (187,178,918) remains canonical.** `submission_v105_cpretime_work` and
-`submission_v106_cpretime_t4` are rejected scratch artifacts, not for promotion. The hard
+**Verdict: v102 (187,178,918) remains canonical.** `archive/workspaces/submission_v105_cpretime_work` and
+`archive/submissions/submission_v106_cpretime_t4` are rejected scratch artifacts, not for promotion. The hard
 between-bay wall-clock guard itself is a plausible robustness improvement in isolation
 (matches the diagnosed CP-SAT-timer-under-contention bug) but shortening the default budget
 to T=4 net-regresses the real full-40, and the two are not separable from this run alone

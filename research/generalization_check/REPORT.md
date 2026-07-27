@@ -9,7 +9,7 @@ doesn't finish on 150-250 block instances), not that prob_22 is uniquely
 favorable within its own size class. This report redoes the test with fair,
 same-size (100-block) witnesses to separate the two effects.
 
-Canonical baseline: `submission_v102_router.zip` (unchanged), full-40 =
+Canonical baseline: `archive/artifacts/submission_v102_router.zip` (unchanged), full-40 =
 187,178,918, 40/40 feasible. v102 reference values below are pulled from
 `dev/full40_v102_router_300.json` (the canonical v102 full-40 record), not
 re-run, to avoid any drift from the number this report compares against.

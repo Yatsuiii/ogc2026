@@ -17,7 +17,7 @@ import sys
 
 from ogc_lib import ROOT, load
 
-SUB_DIR = os.path.join(ROOT, "submission_v26")
+SUB_DIR = os.path.join(ROOT, "archive/submissions/submission_v26")
 if SUB_DIR not in sys.path:
     sys.path.insert(0, SUB_DIR)
 import contextlib, io  # noqa: E402

@@ -18,7 +18,9 @@ Research and solver workspace for the OGC 2026 shipyard block scheduling problem
 - `ogc2026/`: original starter assets, baseline implementation, and tester app.
 - `dev/`: heavy experiment workspace with probes, compiled helpers, diagnostics, and result snapshots.
 - `research/`: structured research code, reports, and analysis outputs.
-- `submission_v*/`, `submission_*_work/`: archived submission variants and worktrees.
+- `archive/submissions/`: archived submission source trees.
+- `archive/workspaces/`: archived scratch/work directories tied to later solver lines.
+- `archive/artifacts/`: archived submission zip artifacts.
 - `_quarantine_failed/`: failed or rejected submission lines kept for auditability.
 - `docs/REPO_MAP.md`: quick orientation for the major directories.
 

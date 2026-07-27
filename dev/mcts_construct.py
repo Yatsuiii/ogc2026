@@ -38,7 +38,7 @@ import time
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUBMISSION = os.path.join(ROOT, "submission_v117_fromv110")
+SUBMISSION = os.path.join(ROOT, "archive/submissions/submission_v117_fromv110")
 sys.path.insert(0, SUBMISSION)
 
 import baseline_greedy as bg  # noqa: E402,F401

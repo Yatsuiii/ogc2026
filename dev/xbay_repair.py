@@ -15,7 +15,7 @@ Reuses the exact, feasibility-proven pairwise crane + Stage-5 tie-break encoding
 the only structural change is that candidates carry a bay id and a window pair interacts (gets crane/
 collision gates) ONLY when both land in the same bay.
 
-Run via dev/xbay_probe.py. Develops against submission_v16; ported to a submission tree only if the
+Run via dev/xbay_probe.py. Develops against archive/submissions/submission_v16; ported to a submission tree only if the
 kill-gate passes.
 """
 from __future__ import annotations

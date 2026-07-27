@@ -1,8 +1,8 @@
 # claude_v107 research log (2026-07-19, continuation of claude_v102 session)
 
-Canonical base: `submission_v107_cheapgate.zip`, full-40 T=300/BATCH=8 =
+Canonical base: `archive/artifacts/submission_v107_cheapgate.zip`, full-40 T=300/BATCH=8 =
 **185,698,210**, 40/40 feasible (`research/claude_v102/full40_claude_v1_300.json`).
-Working copy: `submission_claude_v107_work/` (fresh extraction; v107 untouched).
+Working copy: `archive/workspaces/submission_claude_v107_work/` (fresh extraction; v107 untouched).
 
 ## Weakness targeted: access-arm winners never receive the core tail phases
 
@@ -104,7 +104,7 @@ Dice sum +1,559,887; deterministic sum -93,331.
    paired-draw or multi-draw gate protocol (Raghav's call, since criterion
    is fixed) would promote it on current evidence.
 
-**v107 (`submission_v107_cheapgate.zip`, 185,698,210) remains canonical.**
+**v107 (`archive/artifacts/submission_v107_cheapgate.zip`, 185,698,210) remains canonical.**
 
 ## Rung 2: diagnosing prob_27's 1.44M bifurcation (logged batches, pristine v107)
 

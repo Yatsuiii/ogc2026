@@ -44,7 +44,7 @@ Important archival limitations:
 
 ### Verified tip
 
-The evidence-backed tip is [submission_v39](submission_v39), with [submission_v41](submission_v41) an unsuccessful experimental branch. v39 is a single-file orchestration layer around the official baseline and checker, plus three compiled hot-path extensions and CP-SAT modules.
+The evidence-backed tip is [archive/submissions/submission_v39](archive/submissions/submission_v39), with [archive/submissions/submission_v41](archive/submissions/submission_v41) an unsuccessful experimental branch. v39 is a single-file orchestration layer around the official baseline and checker, plus three compiled hot-path extensions and CP-SAT modules.
 
 ### State representation
 
@@ -283,7 +283,7 @@ Full feasibility gates, best-state tracking, reserve placement, timeout fallback
 | Small-instance stabilizer with 50% tail reserve | v41 3W/27T/10L | Current design is dead |
 | CP retiming as shipped | Disabled; assignment schema mismatch | Current integration cannot work as described |
 
-The CP-retiming point deserves emphasis. [cp_retime.py](submission_v39/cp_retime.py) expects assignment keys `entry_time` and `exit_time`, while `_parse_solution` in [myalgorithm.py](submission_v39/myalgorithm.py) returns `entry` and `exit`. The caller catches the resulting exception and keeps the incumbent. The separate [cp_timing.py](research/cp_timing.py) experiment may still be valid; the production integration is not.
+The CP-retiming point deserves emphasis. [cp_retime.py](archive/submissions/submission_v39/cp_retime.py) expects assignment keys `entry_time` and `exit_time`, while `_parse_solution` in [myalgorithm.py](archive/submissions/submission_v39/myalgorithm.py) returns `entry` and `exit`. The caller catches the resulting exception and keeps the incumbent. The separate [cp_timing.py](research/cp_timing.py) experiment may still be valid; the production integration is not.
 
 ---
 

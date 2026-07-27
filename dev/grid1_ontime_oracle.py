@@ -53,7 +53,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.abspath("submission_v95_dense_split15"))
+sys.path.insert(0, os.path.abspath("archive/submissions/submission_v95_dense_split15"))
 import baseline_greedy as bg  # noqa: E402  (patched copy: geometry-only helpers are fine)
 import myalgorithm as S  # noqa: E402
 import utils  # noqa: E402
@@ -63,7 +63,7 @@ from utils import Bay, Block  # noqa: E402
 def _load_fresh_baseline_greedy():
     """A genuinely independent copy of baseline_greedy.py, its own __dict__, never touched
     by myalgorithm's monkeypatching of the shared `baseline_greedy` module in sys.modules."""
-    path = os.path.join(os.path.abspath("submission_v95_dense_split15"), "baseline_greedy.py")
+    path = os.path.join(os.path.abspath("archive/submissions/submission_v95_dense_split15"), "baseline_greedy.py")
     spec = importlib.util.spec_from_file_location("baseline_greedy_oracle_fresh", path)
     fresh = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fresh)

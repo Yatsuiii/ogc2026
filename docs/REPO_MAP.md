@@ -33,11 +33,12 @@ This repository mixes a small starter solver with a large experimental workspace
 
 ### Historical snapshots
 
-- `submission_v*/`: archived solver submissions by iteration.
-- `submission_*_work/`: work directories associated with later submission lines.
+- `archive/submissions/`: archived solver submissions by iteration.
+- `archive/workspaces/`: work directories associated with later submission lines.
+- `archive/artifacts/`: archived zip artifacts.
 
 ## Practical Guidance
 
 - If you want a minimal runnable path, stay in `Makefile`, `scripts/`, `solver/`, and `tests/`.
 - If you want the latest exploratory work, inspect `dev/` and `research/`.
-- If you need provenance for a behavior change, search `dev/SUBMISSION_LOG.md`, `dev/METHODS_LOG.md`, and the versioned `submission_*` directories.
+- If you need provenance for a behavior change, search `dev/SUBMISSION_LOG.md`, `dev/METHODS_LOG.md`, and the versioned trees under `archive/submissions/`.

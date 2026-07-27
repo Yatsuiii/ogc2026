@@ -9,7 +9,7 @@ Usage:
 Outputs: per-restart gains logged to stdout; final objective to out.json
 """
 import sys, json, time
-sys.path.insert(0, "submission_v39")
+sys.path.insert(0, "archive/submissions/submission_v39")
 import myalgorithm as M
 
 prob = json.load(open(sys.argv[2]))

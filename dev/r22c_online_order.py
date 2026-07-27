@@ -24,7 +24,7 @@ os.environ["OGC_SLICE_PASSES"] = "8"
 os.environ["OGC_PLATEAU"] = "0"
 os.environ["PYTHONHASHSEED"] = "0"
 sys.path.insert(0, os.path.join(ROOT, "dev"))
-sys.path.insert(0, os.path.join(ROOT, "submission_v39"))
+sys.path.insert(0, os.path.join(ROOT, "archive/submissions/submission_v39"))
 
 with contextlib.redirect_stdout(io.StringIO()):
     import myalgorithm as M  # noqa: E402

@@ -6,7 +6,7 @@ submission in memory and does not modify production source.
 
 Usage:
     PYTHONHASHSEED=0 python3 dev/trace_work_units.py \
-        submission_v39 dev/instances2/prob_26.json /tmp/trace26.json 180 \
+        archive/submissions/submission_v39 dev/instances2/prob_26.json /tmp/trace26.json 180 \
         --max-outer 3 --max-restarts 4
 
 Use --no-trace for the matched control run. Configuration options are applied to

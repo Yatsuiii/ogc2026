@@ -17,7 +17,7 @@ os.environ["PYTHONHASHSEED"] = "0"
 os.environ.setdefault("OGC_FASTSLOT_SO", os.path.join(
     HERE, "_fastslot.cpython-314-x86_64-linux-gnu.so"))
 
-sub = os.path.join(HERE, "..", "submission_v28")
+sub = os.path.join(HERE, "..", "archive/submissions/submission_v28")
 sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))
 M = importlib.util.module_from_spec(spec)

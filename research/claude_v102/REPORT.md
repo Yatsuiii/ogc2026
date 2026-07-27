@@ -1,8 +1,8 @@
 # claude_v102 research log (started 2026-07-19)
 
-Canonical base: `submission_v102_router.zip`, full-40 T=300/BATCH=8 = **187,178,918**,
+Canonical base: `archive/artifacts/submission_v102_router.zip`, full-40 T=300/BATCH=8 = **187,178,918**,
 40/40 feasible (`dev/full40_v102_router_300.json`). Working copy extracted to
-`submission_claude_v102_work/` (isolated, never modifies the zip or other trees).
+`archive/workspaces/submission_claude_v102_work/` (isolated, never modifies the zip or other trees).
 
 ## Starting analysis (from canonical records, no new runs)
 
@@ -108,7 +108,7 @@ Core owns: 21, 25, 27, 28, 31, 32, 33, 38. Notables:
   instances: prob_34 at 0.855. Gate threshold 0.92 sits in the empty
   0.855-0.964 band (0.964 = prob_38, lowest core skip target).
 
-### Candidate v1 BUILT: cheap-gate router (`submission_claude_v102_work/`)
+### Candidate v1 BUILT: cheap-gate router (`archive/workspaces/submission_claude_v102_work/`)
 
 Change surface vs v102 (verified by full-tree diff): additive
 `probe_construct()` + `_PROBE_RUNG` in `_access_graph.py`; in
@@ -178,7 +178,7 @@ cost of trajectory roulette, bounded by keep-best safety.
 
 ### Artifact
 
-**`submission_v107_cheapgate.zip`** (repo root), sha256
+**`archive/artifacts/submission_v107_cheapgate.zip`** (repo root), sha256
 `dec1f70a3a4c3b690ce8f8f112a4e4bea0ac8d6f7d18975e02f99c6086753902`.
 File set identical to v102; exactly two files differ: `_access_graph.py`
 (additive probe_construct) and `myalgorithm.py` (gate + verbatim arm

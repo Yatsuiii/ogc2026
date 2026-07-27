@@ -9,7 +9,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, "submission_v69")
+sys.path.insert(0, "archive/submissions/submission_v69")
 
 for reserve in ("90", "180"):
     os.environ["OGC_TARDY_T"] = reserve

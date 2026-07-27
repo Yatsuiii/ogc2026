@@ -12,7 +12,7 @@ Z1/obj. Isolated: baseline assignment cached, no Gurobi, no wall-clock race (ite
   multistart = min(all candidates)             <- what N parallel assignment workers would keep
   PASS iff multistart beats ship-floor by a real margin on the dense class.
 
-Env: INST(38), DIR(dev/instances2), SUB(submission_v26), BUILD(120), T(600 engine ceiling;
+Env: INST(38), DIR(dev/instances2), SUB(archive/submissions/submission_v26), BUILD(120), T(600 engine ceiling;
 OGC_MAX_OUTER binds first), NPERTURB(4), PFRAC(0.15). Run: python dev/assign_multistart_gate.py
 """
 import json
@@ -26,7 +26,7 @@ from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-SUB = os.environ.get("SUB", "submission_v26")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v26")
 sub = os.path.join(ROOT, SUB)
 sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))

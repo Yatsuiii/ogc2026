@@ -2,7 +2,7 @@
 v16 vs v19 must run in SEPARATE processes (v19 monkeypatches shared modules, so they can't coexist).
 Interleave the two across reps to cancel thermal drift; v19 should reach a lower (or equal) Z1 in the
 same wall-clock if the faster geometry translates to deeper descent.
-Env: SUB(submission_v19), INST(38), T(90). Run e.g.: SUB=submission_v16 python dev/engine_ab.py
+Env: SUB(archive/submissions/submission_v19), INST(38), T(90). Run e.g.: SUB=archive/submissions/submission_v16 python dev/engine_ab.py
 """
 import json
 import os
@@ -13,7 +13,7 @@ from io import StringIO
 from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUB = os.environ.get("SUB", "submission_v19")
+SUB = os.environ.get("SUB", "archive/submissions/submission_v19")
 sub = os.path.join(HERE, "..", SUB)
 sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))

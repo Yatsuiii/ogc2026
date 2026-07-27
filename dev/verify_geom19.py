@@ -13,7 +13,7 @@ from io import StringIO
 from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sub = os.path.join(HERE, "..", os.environ.get("SUB", "submission_v19"))
+sub = os.path.join(HERE, "..", os.environ.get("SUB", "archive/submissions/submission_v19"))
 sys.path.insert(0, sub)
 spec = importlib.util.spec_from_file_location("myalgorithm", os.path.join(sub, "myalgorithm.py"))
 M = importlib.util.module_from_spec(spec); sys.modules["myalgorithm"] = M; spec.loader.exec_module(M)
@@ -21,7 +21,7 @@ import utils  # noqa: E402
 import baseline_greedy as bg  # noqa: E402
 from utils import Bay  # noqa: E402
 
-print(f"SUB={os.environ.get('SUB', 'submission_v19')}  compiled-overlap loaded: "
+print(f"SUB={os.environ.get('SUB', 'archive/submissions/submission_v19')}  compiled-overlap loaded: "
       f"{getattr(M, '_compiled_overlap', 'n/a') is not None}", flush=True)
 
 STATE = {n: {"calls": 0, "mismatch": 0, "ex": []} for n in ("collisions", "entry", "exit")}

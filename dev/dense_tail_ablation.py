@@ -127,7 +127,7 @@ def _run(submission: str, instance: Path, budget: float, overrides: dict[str, st
 
 
 def main():
-    submission = os.environ.get("SUB", "submission_v70")
+    submission = os.environ.get("SUB", "archive/submissions/submission_v70")
     instances = [int(part) for part in os.environ.get("INSTS", "31,38,39").split(",")
                  if part.strip()]
     budget = float(os.environ.get("T", "240"))

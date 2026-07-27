@@ -24,7 +24,7 @@ os.environ["OGC_CPSAT"] = "0"
 os.environ["OGC_RESTARTS"] = "0"
 os.environ["PYTHONHASHSEED"] = "0"
 sys.path.insert(0, os.path.join(ROOT, "dev"))
-sys.path.insert(0, os.path.join(ROOT, "submission_v39"))
+sys.path.insert(0, os.path.join(ROOT, "archive/submissions/submission_v39"))
 
 import xpress_phase15 as X  # noqa: E402
 

@@ -259,7 +259,7 @@ def exhaustive_raw_preference(
 
 
 def _load_v39():
-    submission = os.path.join(ROOT, "submission_v39")
+    submission = os.path.join(ROOT, "archive/submissions/submission_v39")
     sys.path.insert(0, submission)
     with contextlib.redirect_stdout(io.StringIO()):
         import myalgorithm as model
