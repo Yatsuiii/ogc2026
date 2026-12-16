@@ -523,7 +523,7 @@ regress it -- endgame keeps best-of, v36's row stays banked.
 20W/18T/2L, mean -3.25%, 40/40 feasible (Antigravity's was 23W/15T/2L -4.03%; 34/40 cells exactly
 equal, rest = normal wall-clock variance). **prob_20 +12% did NOT reproduce** (tie/win in my run) ->
 confirmed benign roulette, not a bug. My run's only losses: prob_12 +3.5%, prob_24 +0.2%. v39 SHIP-
-CONFIRMED. Send lineup: v39 next (subsumes v37/v38, both banked). Open Q for Raghav: was v36 actually
+CONFIRMED. Send lineup: v39 next (subsumes v37/v38, both banked). Open question: was v36 actually
 sent? (never saw its result email) -- determines v39's window.
 
 ## v40 = v39 + Z1=0 tiebreak (ported from v26, Xpress-validated locally). GATE: FAILED at default reserve.
@@ -1167,7 +1167,7 @@ all .py compile + import OK. This is the decisive next submission:
     optimized blob's trajectory roulette (then P2 is blob-coupled and the P1-safe path can't
     also hold P2 -- needs a different, blob-free P2 mechanism).
 Strictly better than shipping v95 as-is either way (recovers the catastrophic P1 loss).
-Not zipped/sent -- Raghav sends.
+Not packaged or submitted at this point.
 
 ---
 
@@ -1207,7 +1207,7 @@ stale v95 forensics.
 
 ## v99 race portfolio BUILT (2026-07-17) — access⇄core keep-best, stable blob
 Artifact `archive/artifacts/submission_v99_race_portfolio.zip` sha256
-`210db38015577528b80353ae084f65d4dd046b85cc5d11616118815a0ae21af6` (NOT sent — Raghav sends).
+`210db38015577528b80353ae084f65d4dd046b85cc5d11616118815a0ae21af6` (not submitted at this point).
 Full report: `dev/v99/REPORT.md`; measurements `dev/v99/MEASUREMENTS.md`.
 
 **Structure:** thin router `myalgorithm.py` over `_v95_core.py` (hybrid189 core, 110ed71b) +

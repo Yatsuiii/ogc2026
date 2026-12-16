@@ -183,6 +183,6 @@ cost of trajectory roulette, bounded by keep-best safety.
 File set identical to v102; exactly two files differ: `_access_graph.py`
 (additive probe_construct) and `myalgorithm.py` (gate + verbatim arm
 extraction). Verified from clean extraction: all files compile, import OK,
-quick prob_1 run feasible. NOT sent -- Raghav sends.
+quick prob_1 run feasible. Not submitted at this point.
 
 New canonical local best: 185,698,210 (supersedes v102's 187,178,918).

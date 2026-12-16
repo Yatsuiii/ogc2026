@@ -185,7 +185,7 @@ losses) -- they are not merely close, their trajectories are qualitatively
 indistinguishable from this signal.** This is not a threshold to be tuned
 finer; no runtime-observable signal tried so far carries the information.
 
-## OPEN DECISION -- flagging for Raghav before writing integration code
+## Open design decision before integration
 
 Two honest options, given the predictor genuinely cannot resolve the
 ambiguous band and prob_26/P2 protection is a stated hard requirement:
@@ -464,7 +464,7 @@ Verified from a completely fresh extraction: compiles, imports, runs,
 produces a feasible solution.
 
 **New canonical local best: 181,855,291 (supersedes v107's 185,698,210,
--2.069%). v107 is superseded by v110.** NOT sent -- Raghav sends.
+-2.069%). v107 is superseded by v110.** Not submitted at this point.
 
 ## Post-promotion: chasing a 150M target -- mass analysis + throughput dead end
 
